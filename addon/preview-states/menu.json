@@ -1,0 +1,170 @@
+{
+  "records": {
+    "vars": {
+      "title": "BHOP · records · Half-Sideways",
+      "status": "Снимок UTC · 7d",
+      "detail": "Равные времена: исходная длительность → дата → run_id. !helpbhop",
+      "page": "7d · 11–20 / 35",
+      "row_0": "#11 ОченьДлинныйКириллическийНик_0 · 02:34.375 · replay ready",
+      "row_1": "#12 ОченьДлинныйКириллическийНик_1 · 02:34.375 · replay ready",
+      "row_2": "#13 ОченьДлинныйКириллическийНик_2 · 02:34.375 · replay ready",
+      "row_3": "#14 ОченьДлинныйКириллическийНик_3 · 02:34.375 · replay ready",
+      "row_4": "#15 ОченьДлинныйКириллическийНик_4 · 02:34.375 · replay ready",
+      "row_5": "#16 ОченьДлинныйКириллическийНик_5 · 02:34.375 · replay ready",
+      "row_6": "#17 ОченьДлинныйКириллическийНик_6 · 02:34.375 · replay ready",
+      "row_7": "#18 ОченьДлинныйКириллическийНик_7 · 02:34.375 · replay ready",
+      "row_8": "#19 ОченьДлинныйКириллическийНик_8 · 02:34.375 · replay ready",
+      "row_9": "#20 ОченьДлинныйКириллическийНик_9 · 02:34.375 · replay ready"
+    },
+    "add": {
+      "Root": "show"
+    },
+    "remove": {
+      "section_records": "hidden"
+    }
+  },
+  "loading": {
+    "vars": {
+      "title": "BHOP · records · Half-Sideways",
+      "status": "Загрузка…",
+      "detail": "Равные времена: исходная длительность → дата → run_id. !helpbhop",
+      "page": "7d · 11–20 / 35",
+      "row_0": "—",
+      "row_1": "—",
+      "row_2": "—",
+      "row_3": "—",
+      "row_4": "—",
+      "row_5": "—",
+      "row_6": "—",
+      "row_7": "—",
+      "row_8": "—",
+      "row_9": "—"
+    },
+    "add": {
+      "Root": "show"
+    },
+    "remove": {
+      "section_records": "hidden"
+    }
+  },
+  "empty": {
+    "vars": {
+      "title": "BHOP · records · Half-Sideways",
+      "status": "Нет результатов",
+      "detail": "Равные времена: исходная длительность → дата → run_id. !helpbhop",
+      "page": "7d · 11–20 / 35",
+      "row_0": "—",
+      "row_1": "—",
+      "row_2": "—",
+      "row_3": "—",
+      "row_4": "—",
+      "row_5": "—",
+      "row_6": "—",
+      "row_7": "—",
+      "row_8": "—",
+      "row_9": "—"
+    },
+    "add": {
+      "Root": "show"
+    },
+    "remove": {
+      "section_records": "hidden"
+    }
+  },
+  "error": {
+    "vars": {
+      "title": "BHOP · records · Half-Sideways",
+      "status": "Ошибка хранилища · повторите запрос",
+      "detail": "Равные времена: исходная длительность → дата → run_id. !helpbhop",
+      "page": "7d · 11–20 / 35",
+      "row_0": "—",
+      "row_1": "—",
+      "row_2": "—",
+      "row_3": "—",
+      "row_4": "—",
+      "row_5": "—",
+      "row_6": "—",
+      "row_7": "—",
+      "row_8": "—",
+      "row_9": "—"
+    },
+    "add": {
+      "Root": "show"
+    },
+    "remove": {
+      "section_records": "hidden"
+    }
+  },
+  "practice": {
+    "vars": {
+      "title": "BHOP · practice · Half-Sideways",
+      "status": "Тренировка — без рекорда",
+      "detail": "Равные времена: исходная длительность → дата → run_id. !helpbhop",
+      "page": "7d · 11–20 / 35",
+      "row_0": "—",
+      "row_1": "—",
+      "row_2": "—",
+      "row_3": "—",
+      "row_4": "—",
+      "row_5": "—",
+      "row_6": "—",
+      "row_7": "—",
+      "row_8": "—",
+      "row_9": "—"
+    },
+    "add": {
+      "Root": "show"
+    },
+    "remove": {
+      "section_practice": "hidden"
+    }
+  },
+  "prefs": {
+    "vars": {
+      "title": "BHOP · prefs · Half-Sideways",
+      "status": "Настройки поставлены в очередь сохранения",
+      "detail": "Равные времена: исходная длительность → дата → run_id. !helpbhop",
+      "page": "7d · 11–20 / 35",
+      "row_0": "—",
+      "row_1": "—",
+      "row_2": "—",
+      "row_3": "—",
+      "row_4": "—",
+      "row_5": "—",
+      "row_6": "—",
+      "row_7": "—",
+      "row_8": "—",
+      "row_9": "—"
+    },
+    "add": {
+      "Root": "show"
+    },
+    "remove": {
+      "section_prefs": "hidden"
+    }
+  },
+  "replay": {
+    "vars": {
+      "title": "BHOP · replay · Half-Sideways",
+      "status": "Запрос отправлен · итог в чате",
+      "detail": "Равные времена: исходная длительность → дата → run_id. !helpbhop",
+      "page": "7d · 11–20 / 35",
+      "row_0": "—",
+      "row_1": "—",
+      "row_2": "—",
+      "row_3": "—",
+      "row_4": "—",
+      "row_5": "—",
+      "row_6": "—",
+      "row_7": "—",
+      "row_8": "—",
+      "row_9": "—"
+    },
+    "add": {
+      "Root": "show"
+    },
+    "remove": {
+      "section_replay": "hidden"
+    }
+  }
+}

@@ -2,9 +2,9 @@ using System.Text.Json;
 
 namespace SharpTimer.Bhop;
 
-public sealed record BhopPreferences(int Style=0,bool HideTimerHud=false,bool HideKeys=true,bool HidePlayers=false,int Version=1)
+public sealed record BhopPreferences(int Style=0,bool HideTimerHud=false,bool HideKeys=true,bool HidePlayers=false,int Version=1,string Size="normal",bool Speed=true,bool Records=true)
 {
-    public void Validate(){if(Version!=1||Style is not (0 or 2 or 9))throw new ArgumentException("preferences_style_or_version_rejected");}
+    public void Validate(){if(Version!=1||Style is not (0 or 2 or 9)||Size is not ("small" or "normal" or "large"))throw new ArgumentException("preferences_style_or_version_rejected");}
 }
 public sealed partial class RecordStore
 {

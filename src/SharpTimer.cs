@@ -121,6 +121,7 @@ public partial class SharpTimer : BasePlugin
         Utils.LogDebug($"Set gameDir to {gameDir}");
 
         InitializeBhop();
+        InitializeBhopPanorama();
         EnsureConfigFilesExist();
         Server.ExecuteCommand($"execifexists SharpTimer/config.cfg");
         Server.ExecuteCommand("execifexists SharpTimer/bhop-b2.cfg");
@@ -189,6 +190,7 @@ public partial class SharpTimer : BasePlugin
 
     public override void Unload(bool hotReload)
     {
+        BhopHudUnload();
         BhopClearReplays();
         bhopStop.Cancel();
         bhopContent?.Dispose();

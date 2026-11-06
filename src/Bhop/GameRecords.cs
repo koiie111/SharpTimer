@@ -69,6 +69,7 @@ public partial class SharpTimer
                 if(bhopFinishPlayers.TryGetValue(run.RunId,out var owner)&&owner.Generation==bhopGeneration&&connectedPlayers.TryGetValue(owner.Slot,out var p)&&
                     p.IsValid&&p.SteamID==owner.Steam&&playerTimers.TryGetValue(owner.Slot,out var t)&&ReferenceEquals(t,owner.Timer))
                 {
+                    BhopHudCommitted(p,run);
                     try{StEventSenderCapability.Get()?.TriggerEvent(new FinishMapEvent(p,receipt.IsSr,receipt.IsPb,owner.Tier));}
                     catch{Utils.LogError("BHOP legacy finish subscriber failed");}
                 }
@@ -100,6 +101,7 @@ public partial class SharpTimer
     }
     void BhopMapChanged()
     {
+        BhopHudReset();
         BhopClearReplays();
         bhopGeneration++;bhopAdmission=null;bhopAdmissionFetched=0;bhopReading.Clear();
         bhopLoadedRules=null;bhopLoadedContent=null;bhopLoadedWorkshop="";bhopSpawnMap="";
@@ -117,6 +119,7 @@ public partial class SharpTimer
             if(item.Item2.StartsWith("storage_error")||item.Item2.Contains("conflict")||item.Item2.StartsWith("rejected")||item.Item2 is "invalid_payload" or "unknown_course_revision" or "ruleset_mismatch_or_unverified")
                 Utils.LogError($"BHOP run={item.Item1} state={item.Item2}");
             else Utils.LogDebug($"BHOP run={item.Item1} state={item.Item2}");
+            foreach(var view in bhopViews.Values)view.State.UpdateFinish(item.Item1,item.Item2);
             if(bhopFinishPlayers.TryGetValue(item.Item1,out var owner))
             {
                 if(owner.Generation==bhopGeneration&&connectedPlayers.TryGetValue(owner.Slot,out var p)&&p.IsValid&&p.SteamID==owner.Steam&&
@@ -136,6 +139,7 @@ public partial class SharpTimer
     {
         bool pawnValid=BhopObservePlayer(player);
         BhopCheckContext();
+        if(bhopViews.TryGetValue(player.Slot,out var hud))hud.State.Start();
         timer.BhopRunId=Guid.NewGuid();timer.BhopRules=null;timer.BhopStyle=timer.currentStyle;
         var a=bhopAdmission;var now=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
         if(pawnValid&&timer.BhopAttempt.Armed&&BhopProfile.IsStyleAllowed(timer.currentStyle)&&bonus==0&&!timer.IsTimerBlocked&&!timer.IsNoclip&&BhopRankedAccepted&&a is {Allowed:true}&&a.MapName==Server.MapName&&
@@ -172,6 +176,7 @@ public partial class SharpTimer
             rules.Loaded.PhysicsHash,rules.Loaded.ZonesHash,$"stage={timer.CurrentMapStage};checkpoint={timer.CurrentMapCheckpoint}",replayId,replayState);
         timer.BhopRules=null;timer.IsTimerRunning=false;timer.IsRecordingReplay=false;
         // Snapshot is complete before enqueue and before any await/disconnect. No native data escapes.
+        BhopHudFinished(player,run);
         var seal=bhopLoadedContent;
         if(bhopFinishPlayers.Count<256)bhopFinishPlayers[run.RunId]=(player.Slot,player.SteamID,timer,bhopGeneration,currentMapTier??1);
         Utils.PrintToChat(player,"BHOP: pending_content_check");

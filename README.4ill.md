@@ -67,6 +67,8 @@ pawn contract and verifies it after teleport before arming a fresh attempt.
 Restore alone never revives an attempt. Pawn-handle/interpolation read failures
 also latch practice and abort recording. See tests/ruleset/README.md.
 Reviewer fixed one-use teleport permits, pre-ACK catalog replay protection and
-key-display preference persistence/defaults. B3/B4/B5 are not implemented.
+key-display preference persistence/defaults. B3 website was accepted offline in the site repo.
+B4 Panorama offline implementation is awaiting independent review; see README.panorama.md.
+B5 is not started. Current build: 0.4.2+4ill.b4.
 Native replay bot, interpolation/trigger witnesses, physical playthroughs and
 resource SLO are still unverified on the real runtime/client.

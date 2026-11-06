@@ -134,6 +134,9 @@ namespace SharpTimer
     {
         public global::SharpTimer.Bhop.AttemptState BhopAttempt { get; } = new();
         public int BhopUiRevision { get; set; }
+        public string BhopHudSize { get; set; } = "normal";
+        public bool BhopHudSpeed { get; set; } = true;
+        public bool BhopHudRecords { get; set; } = true;
         public Guid BhopRunId { get; set; }
         public int BhopStyle { get; set; }
         public global::SharpTimer.Bhop.VerifiedRules? BhopRules { get; set; }

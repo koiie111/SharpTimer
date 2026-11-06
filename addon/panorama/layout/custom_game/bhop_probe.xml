@@ -1,0 +1,1 @@
+<root><styles><include src="s2r://panorama/styles/custom_game/bhop_ui.vcss_c" /></styles><Panel class="Outer" hittest="false"><Panel id="Root" class="Menu"><Label class="Text" text="{s:title}" hittest="false" /><Button id="close" class="Action"><Label text="Закрыть · !bhop" hittest="false" /></Button></Panel></Panel></root>

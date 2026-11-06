@@ -1,0 +1,25 @@
+.Outer { width: 100%; height: 100%; z-index: 99999; }
+.Hud, .Toast, .Menu { visibility: collapse; flow-children: down; background-color: #111b29f5; border-radius: 8px; padding: 16px; }
+.Hud.show, .Toast.show, .Menu.show { visibility: visible; }
+.hidden { visibility: collapse; }
+.Hud { width: 580px; horizontal-align: center; vertical-align: bottom; margin-bottom: 100px; }
+.Toast { width: 580px; horizontal-align: center; vertical-align: top; margin-top: 100px; }
+.Menu { width: 900px; horizontal-align: center; vertical-align: center; }
+Label { color: #ecf4ff; font-family: Stratum2; font-size: 18px; white-space: normal; }
+.Text { width: 100%; }
+.Context { font-size: 16px; color: #b9c8db; width: 100%; }
+.Timer { font-size: 46px; font-weight: bold; color: #74e3c0; }
+.Speed { font-size: 26px; color: #b4eaff; }
+.Title, .Finish { font-size: 26px; font-weight: bold; }
+.Status { color: #ffd68a; width: 100%; }
+.Detail { height: 54px; width: 100%; font-size: 17px; }
+.Tabs { flow-children: right; margin-top: 10px; margin-bottom: 10px; }
+.Action { background-color: #253b52; padding: 8px; margin: 2px; }
+.Action:hover { background-color: #375a75; }
+.Action Label { font-size: 16px; }
+.Section { flow-children: down; width: 100%; }
+.Row { height: 29px; width: 100%; white-space: nowrap; text-overflow: ellipsis; }
+.training { background-color: #382713f5; }
+.size-small { ui-scale: 80%; }
+.size-normal { ui-scale: 100%; }
+.size-large { ui-scale: 120%; }

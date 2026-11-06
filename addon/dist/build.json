@@ -1,0 +1,48 @@
+{
+  "compiler_sha256": "8df3ddc8825c6cee980d1c25f2ab9a386e9183ab6ab6ba2c96fe2c59872400f8",
+  "files": [
+    {
+      "source": "panorama/layout/custom_game/bhop_hud.xml",
+      "source_sha256": "a9690c777428bfbcd685df14fd74fa20e81e673744480c3a713bdaa0bc8180dd",
+      "compiled": "panorama/layout/custom_game/bhop_hud.vxml_c",
+      "sha256": "0664e4b7fa0a8fa33e4b83c325e6be2cbe0adc7ae53c2194d280392022f5b9b1",
+      "bytes": 1676
+    },
+    {
+      "source": "panorama/layout/custom_game/bhop_menu.xml",
+      "source_sha256": "87117d3d03ae475147d5ad8f24d832a24b520874be661201d12e8f39e1fbf461",
+      "compiled": "panorama/layout/custom_game/bhop_menu.vxml_c",
+      "sha256": "f37be8e46fb163a513395e09dc2f8e381ed6b7adc2dc3bd0032745cd9c13affd",
+      "bytes": 3516
+    },
+    {
+      "source": "panorama/layout/custom_game/bhop_probe.xml",
+      "source_sha256": "d9c126fe5cd68b13bca7fd8e03648668c8da89d9c6e729ee5afc6789eee0a78c",
+      "compiled": "panorama/layout/custom_game/bhop_probe.vxml_c",
+      "sha256": "a49bb5a51518b4b69f477151629d4a91d8e53ed464ba1a0533524d2283ec4aa6",
+      "bytes": 1577
+    },
+    {
+      "source": "panorama/layout/custom_game/bhop_toast.xml",
+      "source_sha256": "19ae0a69e0836d156d59af6504c1b59060151af0267bd235003f0e2889de4428",
+      "compiled": "panorama/layout/custom_game/bhop_toast.vxml_c",
+      "sha256": "1db0df14f1665992828913fd5e5e61ac03005a0b4e9680ab9a56fe5558e8022e",
+      "bytes": 1560
+    },
+    {
+      "source": "panorama/styles/custom_game/bhop_ui.css",
+      "source_sha256": "667609993153da3a5392b74549bb915fba21cc8e0de40f48c942e00ac7bd1905",
+      "compiled": "panorama/styles/custom_game/bhop_ui.vcss_c",
+      "sha256": "6c9a5782d821bed6262f1a6267f61a36e9cff63965078341b674a96f69cc1ec4",
+      "bytes": 4154
+    }
+  ],
+  "vpk_sha256": "7c5c386e4b81eff7b9465bb4b29af23df5862b4474ff1c603d5526b31ae4c3ff",
+  "vpk_bytes": 12709,
+  "build": true,
+  "server_load": false,
+  "client_mount": false,
+  "visibility": false,
+  "click": false,
+  "lifecycle_live": false
+}

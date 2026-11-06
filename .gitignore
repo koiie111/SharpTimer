@@ -11,3 +11,6 @@ CounterStrikeSharp.API.dll
 SharpTimer-main.sln.DotSettings.user
 
 /tests/gameplay/Extracted.cs
+
+/tools/__pycache__/
+/addon/previews/

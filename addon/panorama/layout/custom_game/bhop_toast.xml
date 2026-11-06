@@ -1,0 +1,1 @@
+<root><styles><include src="s2r://panorama/styles/custom_game/bhop_ui.vcss_c" /></styles><Panel class="Outer" hittest="false"><Panel id="Root" class="Toast"><Label class="Finish" text="{s:finish}" hittest="false" /><Label class="Text" text="{s:places}" hittest="false" /><Label class="Context" text="{s:storage}" hittest="false" /></Panel></Panel></root>

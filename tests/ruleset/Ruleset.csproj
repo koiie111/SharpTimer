@@ -4,7 +4,7 @@
     <Compile Include="../../src/Features/BhopProfile.cs" Link="BhopProfile.cs" />
     <Compile Include="../../SharpTimerAPI/BhopRecords.cs" Link="BhopRecords.cs" />
     <Compile Include="../../SharpTimerAPI/ISharpTimerBhop.cs" Link="ISharpTimerBhop.cs" />
-    <Compile Include="../../src/Bhop/*.cs" Exclude="../../src/Bhop/GamePractice.cs;../../src/Bhop/GameReplays.cs;../../src/Bhop/GamePreferences.cs" Link="%(Filename)%(Extension)" />
+    <Compile Include="../../src/Bhop/*.cs" Exclude="../../src/Bhop/GamePractice.cs;../../src/Bhop/GameReplays.cs;../../src/Bhop/GamePreferences.cs;../../src/Bhop/GamePanorama.cs;../../src/Bhop/GamePanoramaFinish.cs" Link="%(Filename)%(Extension)" />
     <PackageReference Include="MySqlConnector" Version="2.2.7" />
     <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="10.0.12" />
     <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="2.1.11" />

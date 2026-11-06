@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup><ItemGroup>
+<Compile Include="../../SharpTimerAPI/BhopRecords.cs" Link="BhopRecords.cs" />
+<Compile Include="../../src/Bhop/AttemptState.cs" Link="AttemptState.cs" />
+<Compile Include="../../src/Bhop/Panorama/Presentation.cs" Link="Presentation.cs" />
+<Compile Include="../../src/Bhop/Panorama/Dispatcher.cs" Link="Dispatcher.cs" />
+<Compile Include="../../src/Bhop/Panorama/HudContract.cs" Link="HudContract.cs" />
+<Compile Include="../../src/Bhop/GamePanorama.cs" Link="GamePanorama.cs" />
+<Compile Include="../../src/Bhop/GamePanoramaFinish.cs" Link="GamePanoramaFinish.cs" />
+</ItemGroup></Project>

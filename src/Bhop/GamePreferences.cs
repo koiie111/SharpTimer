@@ -14,7 +14,7 @@ public partial class SharpTimer
         if(bhopDirtyPreferences.Count>=256&&!bhopDirtyPreferences.ContainsKey(p.SteamID.ToString())) {
             Utils.PrintToChat(p,"BHOP: настройки не сохранены (очередь заполнена)");return;
         }
-        bhopDirtyPreferences[p.SteamID.ToString()]=new(t.currentStyle,t.HideTimerHud,t.HideKeys,t.HidePlayers);
+        bhopDirtyPreferences[p.SteamID.ToString()]=new(t.currentStyle,t.HideTimerHud,t.HideKeys,t.HidePlayers,Size:t.BhopHudSize,Speed:t.BhopHudSpeed,Records:t.BhopHudRecords);
     }
     void BhopLoadPreferences(CCSPlayerController p)
     {
@@ -27,6 +27,7 @@ public partial class SharpTimer
                 if(gen!=bhopGeneration||!connectedPlayers.TryGetValue(slot,out var current)||!current.IsValid||current.SteamID!=steam||!playerTimers.TryGetValue(slot,out var t)||!ReferenceEquals(t,timer)||t.BhopUiRevision!=revision)return;
                 if(error!=null){Utils.PrintToChat(current,$"BHOP: {error}");return;}
                 if(value==null)return;
+                t.BhopHudSize=value.Size;t.BhopHudSpeed=value.Speed;t.BhopHudRecords=value.Records;
                 t.HideTimerHud=value.HideTimerHud;t.HideKeys=value.HideKeys;t.HidePlayers=value.HidePlayers;
                 if(t.currentStyle!=value.Style) {
                     t.currentStyle=value.Style;

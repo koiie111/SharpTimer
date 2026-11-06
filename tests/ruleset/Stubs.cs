@@ -177,3 +177,13 @@ namespace CounterStrikeSharp.API.Core {
     public sealed class Collision {public byte CollisionGroup;public Attr CollisionAttribute=new();}
     public sealed class Attr {public byte CollisionGroup;}
 }
+
+namespace SharpTimer {
+ public class OfflineHud { public void Start(){} public bool UpdateFinish(Guid id,string s)=>false; }
+ public partial class SharpTimer {
+  readonly Dictionary<int,(OfflineHud State,int Unused)> bhopViews=new();
+  void BhopHudReset(){}
+  void BhopHudCommitted(CounterStrikeSharp.API.Core.CCSPlayerController p,SharpTimerAPI.Bhop.BhopRunCompletedV1 r){}
+  void BhopHudFinished(CounterStrikeSharp.API.Core.CCSPlayerController p,SharpTimerAPI.Bhop.BhopRunCompletedV1 r){}
+ }
+}

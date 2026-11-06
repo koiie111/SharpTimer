@@ -139,6 +139,7 @@ namespace SharpTimer
 
         private void RemovePlayerState(int slot)
         {
+            BhopHudRemove(slot);
             try
             {
                 if(bhopRecordings.Remove(slot,out var recording))recording.Abort();

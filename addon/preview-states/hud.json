@@ -1,0 +1,80 @@
+{
+  "small": {
+    "vars": {
+      "context": "bhop_emevaelx3 · Half-Sideways · Наблюдение: ОченьДлинныйКириллическийНик_76561198000000001",
+      "timer": "02:34.375",
+      "speed": "1542 u/s",
+      "state": "Running · зачёт закрыт · storage ready",
+      "records": "PB: 02:28.500 · SR: 01:51.000 · 7d: 02:02.375",
+      "keys": "Forward, Jump, Moveleft"
+    },
+    "add": {
+      "Root": "show size-small"
+    }
+  },
+  "normal": {
+    "vars": {
+      "context": "bhop_emevaelx3 · Half-Sideways · Наблюдение: ОченьДлинныйКириллическийНик_76561198000000001",
+      "timer": "02:34.375",
+      "speed": "1542 u/s",
+      "state": "Running · зачёт закрыт · storage ready",
+      "records": "PB: 02:28.500 · SR: 01:51.000 · 7d: 02:02.375",
+      "keys": "Forward, Jump, Moveleft"
+    },
+    "add": {
+      "Root": "show size-normal"
+    }
+  },
+  "large": {
+    "vars": {
+      "context": "bhop_emevaelx3 · Half-Sideways · Наблюдение: ОченьДлинныйКириллическийНик_76561198000000001",
+      "timer": "02:34.375",
+      "speed": "1542 u/s",
+      "state": "Running · зачёт закрыт · storage ready",
+      "records": "PB: 02:28.500 · SR: 01:51.000 · 7d: 02:02.375",
+      "keys": "Forward, Jump, Moveleft"
+    },
+    "add": {
+      "Root": "show size-large"
+    }
+  },
+  "training": {
+    "vars": {
+      "context": "bhop_emevaelx3 · Half-Sideways · Наблюдение: ОченьДлинныйКириллическийНик_76561198000000001",
+      "timer": "02:34.375",
+      "speed": "1542 u/s",
+      "state": "Тренировка — без рекорда",
+      "records": "PB: 02:28.500 · SR: 01:51.000 · 7d: 02:02.375",
+      "keys": "Forward, Jump, Moveleft"
+    },
+    "add": {
+      "Root": "show training"
+    }
+  },
+  "pending": {
+    "vars": {
+      "context": "bhop_emevaelx3 · Half-Sideways · Наблюдение: ОченьДлинныйКириллическийНик_76561198000000001",
+      "timer": "02:34.375",
+      "speed": "1542 u/s",
+      "state": "Finished · pending_local",
+      "records": "PB: 02:28.500 · SR: 01:51.000 · 7d: 02:02.375",
+      "keys": "Forward, Jump, Moveleft"
+    },
+    "add": {
+      "Root": "show"
+    }
+  },
+  "freecam": {
+    "vars": {
+      "context": "bhop_emevaelx3 · Half-Sideways · Наблюдение: ОченьДлинныйКириллическийНик_76561198000000001",
+      "timer": "—",
+      "speed": "1542 u/s",
+      "state": "Наблюдение / freecam",
+      "records": "PB: 02:28.500 · SR: 01:51.000 · 7d: 02:02.375",
+      "keys": "Forward, Jump, Moveleft"
+    },
+    "add": {
+      "Root": "show"
+    }
+  }
+}

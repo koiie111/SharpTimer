@@ -313,7 +313,7 @@ namespace SharpTimer
 
                         string hudContent = GetHudContent(playerTimer, player);
 
-                        if (!string.IsNullOrEmpty(hudContent))
+                        if (!BhopPanorama && !string.IsNullOrEmpty(hudContent))
                             player.PrintToCenterHtml(hudContent);
                         
                         // idk what this is for
@@ -488,7 +488,7 @@ namespace SharpTimer
                 {
                     string hudContent = GetHudContent(playerTimer, target);
 
-                    if (!string.IsNullOrEmpty(hudContent))
+                    if (!BhopPanorama && !string.IsNullOrEmpty(hudContent))
                         player.PrintToCenterHtml(hudContent);
                 }
             }

@@ -122,7 +122,8 @@ public partial class SharpTimer
             Utils.PrintToChat(p,"!top / !weekly / !rank / !pb; !practice / !cp / !tp / !noclip (без рекордов, до !r)");
             Utils.PrintToChat(p,"!replay all|weekly|pb|recent [1..10]; !stopreplay; !hud / !hide; !bhop — меню");
         });
-        AddCommand("css_bhop","BHOP меню",(p,c)=>{
+        AddCommand("css_bhop","BHOP Panorama",(p,c)=>{if(p!=null)BhopHudToggle(p);});
+        AddCommand("css_bhopchat","BHOP резервное меню",(p,c)=>{
             if(p==null)return;
             var menu=new CounterStrikeSharp.API.Modules.Menu.ChatMenu("BHOP");
             menu.AddMenuOption("Играть / Перезапуск",(q,_)=>BhopRestart(q));

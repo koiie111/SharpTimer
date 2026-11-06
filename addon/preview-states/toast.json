@@ -1,0 +1,22 @@
+{
+  "pending_local": {
+    "vars": {
+      "finish": "02:34.375 · Δ PB −00:01.125",
+      "places": "all #12 · 7d #3",
+      "storage": "pending_local"
+    },
+    "add": {
+      "Root": "show"
+    }
+  },
+  "committed": {
+    "vars": {
+      "finish": "02:34.375 · Δ PB −00:01.125",
+      "places": "all #12 · 7d #3",
+      "storage": "committed"
+    },
+    "add": {
+      "Root": "show"
+    }
+  }
+}
