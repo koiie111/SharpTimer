@@ -38,6 +38,13 @@ t.BhopAttempt.Restart();t.BhopAttempt.Start(true);t.BhopRules=new();Server.TickC
 native.MapTeleport(p);Server.TickCount++;p.PlayerPawn.Value.InterpolationFrame++;native.Observe(p);
 Check(t.BhopRules!=null,"map permit allows one next-tick discontinuity");
 p.PlayerPawn.Value.InterpolationFrame++;native.Observe(p);Check(t.BhopRules==null,"next-tick map permit is consumed too");
+// A per-pawn violation aborts the actual recording, even after the pawn is restored.
+var rejectedRecording=files.Begin(Guid.NewGuid(),Guid.NewGuid(),9201,0);rejectedRecording.Add(sample);
+native.bhopRecordings[p.Slot]=rejectedRecording;
+t.BhopAttempt.Restart();t.BhopAttempt.Start(true);t.BhopRules=new();
+p.PlayerPawn.Value.ActualGravityScale=.5f;native.Observe(p);p.PlayerPawn.Value.ActualGravityScale=1f;native.Observe(p);
+Check(t.BhopRules==null&&!t.BhopAttempt.Armed&&!t.BhopAttempt.Finish()&&!native.bhopRecordings.ContainsKey(p.Slot),"pawn gravity change/restore cancels attempt and removes recorder");
+Check(await rejectedRecording.Finish()==null,"pawn physics rejected replay never publishes");
 for(int i=0;i<10;i++){Check(native.Save(p),"checkpoint accepted "+(i+1));native.playerCheckpoints.TryAdd(p.Slot,new());native.playerCheckpoints[p.Slot].Add(new());}
 Check(!native.Save(p)&&!t.BhopAttempt.Armed,"checkpoint limit 10 and common practice gate");
 var cp=new PlayerCheckpoint{Owner=p.SteamID,MapGeneration=1,Style=0,Course=0};

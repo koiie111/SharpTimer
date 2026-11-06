@@ -75,6 +75,75 @@ try
     plugin.currentMapStartC1 = new(); Denied("unknown zones"); plugin.currentMapStartC1 = new(1,2,3);
     Check(await Count("SELECT COUNT(*) FROM bhop_runs WHERE course_revision_id=9001") == count, "all denied starts/finishes create no journal run");
 
+    // B2-PHYSICS-01: actual observer + start/finish + restart, native reads/writes only stubbed.
+    var pawn=player.PlayerPawn.Value!;
+    var negatives=new List<(string Name,Action Change,Action Restore)>();
+    foreach(var field in new[]{"MoveType","ActualMoveType"})
+        foreach(int move in new[]{0,1,3,4,5,6,7,8,10,11,255}) {
+            var bad=(MoveType_t)move;
+            negatives.Add(($"{field}={move}",()=>{if(field=="MoveType")pawn.MoveType=bad;else pawn.ActualMoveType=bad;},
+                ()=>{pawn.MoveType=MoveType_t.MOVETYPE_WALK;pawn.ActualMoveType=MoveType_t.MOVETYPE_WALK;}));
+        }
+    foreach(var field in new[]{"GravityScale","ActualGravityScale","TimeScale","VelocityModifier","Friction"}) {
+        void Set(float value) {switch(field) {
+            case "GravityScale":pawn.GravityScale=value;break;case "ActualGravityScale":pawn.ActualGravityScale=value;break;
+            case "TimeScale":pawn.TimeScale=value;break;case "VelocityModifier":pawn.VelocityModifier=value;break;case "Friction":pawn.Friction=value;break;
+        }}
+        foreach(float bad in new[]{0f,.5f,1.5f,float.NaN,float.PositiveInfinity})
+            negatives.Add(($"{field}={bad}",()=>Set(bad),()=>Set(1f)));
+    }
+    negatives.Add(("GravityDisabled",()=>pawn.GravityDisabled=true,()=>pawn.GravityDisabled=false));
+    negatives.Add(("GravityActuallyDisabled",()=>pawn.GravityActuallyDisabled=true,()=>pawn.GravityActuallyDisabled=false));
+    negatives.Add(("missing pawn",()=>player.PlayerPawn.Value=null,()=>player.PlayerPawn.Value=pawn));
+    negatives.Add(("invalid pawn",()=>pawn.IsValid=false,()=>pawn.IsValid=true));
+    negatives.Add(("unknown native physics",()=>pawn.ThrowOnPhysicsRead=true,()=>pawn.ThrowOnPhysicsRead=false));
+    var deniedIds=new HashSet<Guid>();
+    foreach(int style in new[]{0,2,9})foreach(ulong steam in new[]{76561198010000999UL,76561198010000998UL}) {
+        // Distinct ordinary/privileged identities use identical gates: no permissions are queried.
+        player.SteamID=steam;timer.currentStyle=style;
+        foreach(var (name,change,restore) in negatives) {
+            plugin.Restart(player);change();plugin.RawStart(player,timer);var id=timer.BhopRunId;deniedIds.Add(id);
+            Check(timer.BhopRules==null&&!timer.BhopAttempt.Armed&&timer.BhopAttempt.Reason!="new_start_required",$"{style}/{steam} {name} start rejects with reason");
+            restore();plugin.RawStart(player,timer);deniedIds.Add(timer.BhopRunId);plugin.Finish(player,timer,110);
+            Check(!timer.BhopAttempt.Armed&&timer.BhopRules==null,name+" restore/new start cannot rearm rejected start");
+
+            plugin.Start(player,timer);Check(timer.BhopRules!=null,name+" tick begins admitted");deniedIds.Add(timer.BhopRunId);
+            change();plugin.ObservePawn(player);string reason=timer.BhopAttempt.Reason;restore();plugin.ObservePawn(player);
+            Check(timer.BhopRules==null&&!timer.BhopAttempt.Armed&&timer.BhopAttempt.Reason==reason,name+" tick cancellation survives restore");
+            plugin.Finish(player,timer,111);Check(timer.BhopAttempt.Reason==reason,name+" finish preserves observed rejection reason");
+
+            plugin.Start(player,timer);deniedIds.Add(timer.BhopRunId);change();plugin.Finish(player,timer,112);restore();
+            Check(timer.BhopRules==null&&!timer.BhopAttempt.Armed,name+" finish independently rejects without tick");
+            plugin.RawStart(player,timer);deniedIds.Add(timer.BhopRunId);plugin.Finish(player,timer,113);
+            Check(timer.BhopRules==null&&!timer.BhopAttempt.Armed,name+" finish restore cannot revive old attempt");
+
+            plugin.Start(player,timer);deniedIds.Add(timer.BhopRunId);change();plugin.Restart(player);
+            bool readable=player.PlayerPawn.Value is {IsValid:true}&&!pawn.ThrowOnPhysicsRead;
+            Check(readable?timer.BhopAttempt.Armed:!timer.BhopAttempt.Armed,name+" restart normalizes fixed fields or fails closed");
+            restore();plugin.Finish(player,timer,114);Check(timer.BhopRules==null,name+" restart never finishes former attempt");
+
+            // Another writer/map output still changing the pawn at restart cannot be blessed.
+            plugin.DuringRestartTeleport=change;plugin.Restart(player);plugin.DuringRestartTeleport=null;
+            Check(!timer.BhopAttempt.Armed,name+" post-teleport restart rechecks physics");
+            restore();plugin.RawStart(player,timer);deniedIds.Add(timer.BhopRunId);plugin.Finish(player,timer,115);
+        }
+        foreach(var move in new[]{MoveType_t.MOVETYPE_WALK,MoveType_t.MOVETYPE_LADDER})
+            foreach(var actual in new[]{MoveType_t.MOVETYPE_WALK,MoveType_t.MOVETYPE_LADDER}) {
+                plugin.Restart(player);pawn.MoveType=move;pawn.ActualMoveType=actual;plugin.RawStart(player,timer);
+                Check(timer.BhopRules!=null,$"style {style} legal WALK/LADDER pair {move}/{actual} starts");
+                plugin.ObservePawn(player);Check(timer.BhopRules!=null,"legal ladder transition remains admitted");
+                var valid=timer.BhopRunId;plugin.Finish(player,timer,120+style);
+                await Until(()=>plugin.HasCommitStatus,"legal pawn commit",pump:false);
+                plugin.Pump();plugin.Pump();plugin.Pump();
+                Check(await Count($"SELECT COUNT(*) FROM bhop_runs WHERE run_id='{valid}' AND valid=1")==1,"legal pawn finish journals once");
+            }
+    }
+    Check(await Count("SELECT COUNT(*) FROM bhop_runs WHERE run_id IN ("+string.Join(",",deniedIds.Select(id=>"'"+id+"'"))+")")==0,
+        "all linked pawn start/tick/finish/restart/restore negatives create no journal rows");
+    player.SteamID=76561198010000999;timer.currentStyle=0;plugin.Restart(player);
+    count=await Count("SELECT COUNT(*) FROM bhop_runs WHERE course_revision_id=9001");
+    StEventSenderCapability.Sender.Events=0;
+
     // Mutate actual native-stub sources, observe, restore BEFORE finish. The
     // cancellation must latch; checking only finish-vs-start would miss these.
     var originalMap = Server.MapName;

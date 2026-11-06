@@ -134,11 +134,11 @@ public partial class SharpTimer
     }
     void BhopStart(CCSPlayerController player,PlayerTimerInfo timer,int bonus)
     {
-        BhopObservePlayer(player);
+        bool pawnValid=BhopObservePlayer(player);
         BhopCheckContext();
         timer.BhopRunId=Guid.NewGuid();timer.BhopRules=null;timer.BhopStyle=timer.currentStyle;
         var a=bhopAdmission;var now=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-        if(timer.BhopAttempt.Armed&&BhopProfile.IsStyleAllowed(timer.currentStyle)&&bonus==0&&!timer.IsTimerBlocked&&!timer.IsNoclip&&BhopRankedAccepted&&a is {Allowed:true}&&a.MapName==Server.MapName&&
+        if(pawnValid&&timer.BhopAttempt.Armed&&BhopProfile.IsStyleAllowed(timer.currentStyle)&&bonus==0&&!timer.IsTimerBlocked&&!timer.IsNoclip&&BhopRankedAccepted&&a is {Allowed:true}&&a.MapName==Server.MapName&&
             now-bhopAdmissionFetched<=15000&&BhopCanStart&&
             bhopRulesReason=="verified"&&bhopLoadedRules!=null)timer.BhopRules=new(a,bhopLoadedRules);
         else Utils.PrintToChat(player,$"BHOP: training — no record ({bhopRulesReason}; {BhopStorageHealth}; ranked approval required)");
@@ -147,13 +147,13 @@ public partial class SharpTimer
     }
     void BhopFinish(CCSPlayerController player,PlayerTimerInfo timer,int ticks)
     {
-        BhopObservePlayer(player);
+        bool pawnValid=BhopObservePlayer(player);
         BhopCheckContext();
         var rules=timer.BhopRules;
         var a=rules?.Admission;
-        if(!timer.BhopAttempt.Finish()||a==null||timer.IsTimerBlocked||timer.IsNoclip||a.MapName!=Server.MapName||timer.currentStyle!=timer.BhopStyle)
+        if(!pawnValid||!timer.BhopAttempt.Finish()||a==null||timer.IsTimerBlocked||timer.IsNoclip||a.MapName!=Server.MapName||timer.currentStyle!=timer.BhopStyle)
         {
-            BhopPractice(player,"invalid_finish");
+            if(timer.BhopAttempt.Armed)BhopPractice(player,"invalid_finish");
             timer.BhopRules=null;timer.IsTimerRunning=false;timer.IsRecordingReplay=false;
             Utils.PrintToChat(player,"BHOP: training finish — no record");return;
         }

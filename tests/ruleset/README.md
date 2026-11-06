@@ -3,7 +3,8 @@
 Run only against a disposable MySQL 8 fixture from the site repository's
 `plans/bhop/records/README.md`. Native API calls are stubs; actual
 `GameRecords.cs`, `GameRulesContext.cs`, store/outbox and the SR advertisement
-method are compiled from current source. Python extracts that method at build.
+method are compiled from current source. Python extracts the SR advertisement
+and actual B2 observer/pawn contract/restart methods at build.
 No game server, live SQL, deployment or client acceptance is involved.
 
 ```powershell
@@ -15,7 +16,7 @@ dotnet run --project tests/ruleset/Ruleset.csproj -c Release --no-restore
 The harness checks the disposable marker before writes. It briefly changes
 synthetic course 9001's pins to match the fake native sources, restoring its
 `test-9001` identity and hashes in finally. It never changes the real B0 registry.
-All temporary files/outbox are under the OS temp directory. Expected: 49 checks.
+All temporary files/outbox are under the OS temp directory. Expected: 3242 checks (49 B1 plus linked B2 physics/restore regressions).
 Run `tests/records` first for the 90 storage regressions (including grants).
 
 ## Gate contract
@@ -60,3 +61,19 @@ duplicate finish, 32-callback FIFO cleanup, old-map SR advertisement suppression
 Pending live: actual engine event/cache witness and lifecycle, native snapshot
 cost, effective physics while moving/spawning in all styles, finish/file-check
 latency and SLO/load. The real map remains ranked=false, revision=null.
+
+## B2-PHYSICS-01 targeted regression
+
+Actual BhopStart/BhopFinish and extracted BhopObservePlayer/BhopRestart are linked
+in one plugin instance; only native pawn properties/calls are stubs. For 0/2/9
+and two player identities, mutate each move-type field (including unknown enum),
+each fixed multiplier (zero, .5, 1.5, NaN, Infinity), both disabled-gravity flags,
+missing/invalid pawn and a throwing native physics read. Check start, tick,
+finish without a tick, restore before finish, raw new start without restart,
+restart normalization and a writer changing physics during restart teleport.
+All rejected IDs must have zero journal rows. Clean restart + fresh start and
+all WALK/LADDER field pairs commit exactly once. Rejection reasons survive
+restore/finish. No role API participates; actual role equality remains live.
+The fake process enables acceptance solely for synthetic fixture pins; the real
+registry/environment stays ranked=false/revision=null. Existing B1 observer,
+disconnect, FIFO32 and old-map SR checks run in the same pass.

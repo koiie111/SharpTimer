@@ -19,9 +19,31 @@ public partial class SharpTimer
         t.BhopAttempt.Practice(reason);t.BhopRules=null;
         if(bhopRecordings.Remove(p.Slot,out var recording))recording.Abort();
     }
-    void BhopObservePlayer(CCSPlayerController p)
+    // Fixed per-pawn multipliers, independent of role/style. Engine-owned velocity,
+    // stamina, weapon maxspeed and surface friction are intentionally not constants.
+    bool BhopCheckPawn(CCSPlayerController p)
     {
-        if(p.IsBot||!playerTimers.TryGetValue(p.Slot,out var t)||p.PlayerPawn.Value is not {} pawn)return;
+        string? reason=null;
+        try {
+            var pawn=p.PlayerPawn.Value;
+            if(!p.IsValid||p.IsBot||pawn is not {IsValid:true})reason="pawn_physics_unknown";
+            else if(pawn.MoveType==MoveType_t.MOVETYPE_NOCLIP||pawn.ActualMoveType==MoveType_t.MOVETYPE_NOCLIP)reason="noclip";
+            else if((pawn.MoveType!=MoveType_t.MOVETYPE_WALK&&pawn.MoveType!=MoveType_t.MOVETYPE_LADDER)||
+                    (pawn.ActualMoveType!=MoveType_t.MOVETYPE_WALK&&pawn.ActualMoveType!=MoveType_t.MOVETYPE_LADDER))reason="pawn_move_type";
+            else if(pawn.GravityScale!=1f||pawn.ActualGravityScale!=1f||pawn.GravityDisabled||pawn.GravityActuallyDisabled)reason="pawn_gravity";
+            else if(pawn.TimeScale!=1f)reason="pawn_time_scale";
+            else if(pawn.VelocityModifier!=1f)reason="pawn_velocity_modifier";
+            else if(pawn.Friction!=1f)reason="pawn_friction";
+        }catch {reason="pawn_physics_unknown";}
+        if(reason==null)return true;
+        if(playerTimers.TryGetValue(p.Slot,out var t)&&t.BhopAttempt.Reason!=reason)
+            Utils.PrintToChat(p,$"BHOP: training — no record ({reason}); !r — новый старт");
+        BhopPractice(p,reason);return false;
+    }
+    bool BhopObservePlayer(CCSPlayerController p)
+    {
+        bool physics=BhopCheckPawn(p);
+        if(p.IsBot||!playerTimers.TryGetValue(p.Slot,out var t)||p.PlayerPawn.Value is not {IsValid:true} pawn)return false;
         int tick=pawn.InterpolationFrame;
         int permit=bhopTeleports.TryGetValue(p.Slot,out var previous)?previous.MapPermit:-2;
         if(bhopTeleports.TryGetValue(p.Slot,out var old)&&old.Tick!=tick) {
@@ -30,9 +52,9 @@ public partial class SharpTimer
             permit=-2;
         }
         bhopTeleports[p.Slot]=(tick,permit);
-        if(pawn.MoveType==MoveType_t.MOVETYPE_NOCLIP||pawn.ActualMoveType==MoveType_t.MOVETYPE_NOCLIP)BhopPractice(p,"noclip");
         // Collision isolation is role-independent, reapplied after spawn.
         if(pawn.Collision.CollisionGroup!=(byte)CollisionGroup.COLLISION_GROUP_DISSOLVING || pawn.Collision.CollisionAttribute.CollisionGroup!=(byte)CollisionGroup.COLLISION_GROUP_DISSOLVING)RemovePlayerCollision(p);
+        return physics;
     }
     void BhopMapTeleport(CCSPlayerController p)
     {
@@ -40,18 +62,26 @@ public partial class SharpTimer
         var old=bhopTeleports.GetValueOrDefault(p.Slot);
         bhopTeleports[p.Slot]=(old.Tick,Server.TickCount);
     }
-    bool BhopPlayable(CCSPlayerController? p)=>p is {IsValid:true,PawnIsAlive:true} && playerTimers.ContainsKey(p.Slot) && (p.TeamCT()||p.TeamT());
+    bool BhopPlayable(CCSPlayerController? p) {return p is {IsValid:true,PawnIsAlive:true} && playerTimers.ContainsKey(p.Slot) && (p.TeamCT()||p.TeamT());}
     void BhopRestart(CCSPlayerController p)
     {
         if(!BhopPlayable(p)||!playerTimers.TryGetValue(p.Slot,out var t))return;
         BhopPractice(p,"restart");t.IsNoclip=false;t.IsTimerBlocked=false;t.IsTimerRunning=false;t.IsBonusTimerRunning=false;
         t.TimerTicks=0;t.BonusTimerTicks=0;t.StageTicks=0;t.CurrentMapStage=0;t.CurrentMapCheckpoint=0;t.StartZoneJumps=0;
         t.SetRespawnPos=null;t.SetRespawnAng=null;playerCheckpoints.Remove(p.Slot);
-        SetMoveType(p,MoveType_t.MOVETYPE_WALK);
-        p.PlayerPawn.Value!.Teleport(null,null,new Vector(0,0,0));
-        if(currentRespawnPos==null){Utils.PrintToChat(p,"BHOP: старт ещё не определён; зачёт закрыт");return;}
-        TeleportPlayerWithViewAngles(p,currentRespawnPos,currentRespawnAng??p.PlayerPawn.Value.EyeAngles.ToQAngle_t(),new FixVectorLeak.Vector_t(0,0,0));
-        bhopTeleports[p.Slot]=(p.PlayerPawn.Value.InterpolationFrame,-2);
+        // Cancel first, then normalize only the fixed pawn contract. Failure stays practice.
+        try {
+            var pawn=p.PlayerPawn.Value!;
+            SetMoveType(p,MoveType_t.MOVETYPE_WALK);
+            pawn.GravityScale=1f;pawn.ActualGravityScale=1f;
+            pawn.GravityDisabled=false;pawn.GravityActuallyDisabled=false;
+            pawn.TimeScale=1f;pawn.VelocityModifier=1f;pawn.Friction=1f;
+            pawn.Teleport(null,null,new Vector(0,0,0));
+            if(currentRespawnPos==null){Utils.PrintToChat(p,"BHOP: старт ещё не определён; зачёт закрыт");return;}
+            TeleportPlayerWithViewAngles(p,currentRespawnPos,currentRespawnAng??p.PlayerPawn.Value!.EyeAngles.ToQAngle_t(),new FixVectorLeak.Vector_t(0,0,0));
+            bhopTeleports[p.Slot]=(p.PlayerPawn.Value!.InterpolationFrame,-2);
+        }catch {BhopPractice(p,"pawn_physics_unknown");return;}
+        if(!BhopCheckPawn(p))return;
         t.BhopAttempt.Restart();Utils.PrintToChat(p,"BHOP: новый старт; выйдите из стартовой зоны");
     }
     void BhopNoclip(CCSPlayerController? p)

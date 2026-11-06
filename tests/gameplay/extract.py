@@ -19,7 +19,7 @@ arithmetic = upstream('src/Features/Points.cs').replace('namespace SharpTimer','
 serializer = method(upstream('src/Features/ReplayUtils.cs'),'public string SerializeFrameToBinaryString')
 native = (root/'src/Bhop/GamePractice.cs').read_text(encoding='utf-8')
 methods = '\n'.join(method(native,s) for s in [
-    'void BhopPractice(', 'void BhopObservePlayer(', 'void BhopMapTeleport(',
+    'void BhopPractice(', 'bool BhopCheckPawn(', 'bool BhopObservePlayer(', 'void BhopMapTeleport(',
     'bool BhopCheckpointGate(', 'bool BhopCheckpointValid('])
 cleanup = method((root/'src/Bhop/GameReplays.cs').read_text(encoding='utf-8'),'async Task BhopCleanup(')
 header = 'using CounterStrikeSharp.API;\nusing CounterStrikeSharp.API.Core;\nusing CounterStrikeSharp.API.Modules.Utils;\nusing CounterStrikeSharp.API.Modules.Entities.Constants;\nusing System.Text;\n'

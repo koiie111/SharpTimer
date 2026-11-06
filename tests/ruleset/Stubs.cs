@@ -3,11 +3,11 @@ using CounterStrikeSharp.API.Core;
 using SharpTimerAPI.Bhop;
 namespace CounterStrikeSharp.API
 {
-    public static class Server { public static string GameDirectory=""; public static string MapName="bhop_b1_test"; public static float TickInterval=0.015625f; public static void NextFrame(Action action)=>action(); }
+    public static class Server { public static int TickCount; public static string GameDirectory=""; public static string MapName="bhop_b1_test"; public static float TickInterval=0.015625f; public static void NextFrame(Action action)=>action(); }
 }
 namespace CounterStrikeSharp.API.Core
 {
-    public sealed class CCSPlayerController { public bool IsValid=true; public ulong SteamID=76561198010000999; public int Slot=1; public string PlayerName="review"; }
+    public sealed class CCSPlayerController { public bool IsValid=true,IsBot,PawnIsAlive=true; public PawnHandle PlayerPawn=new(); public bool TeamCT()=>true; public bool TeamT()=>false; public ulong SteamID=76561198010000999; public int Slot=1; public string PlayerName="review"; }
 }
 namespace CounterStrikeSharp.API.Modules.Commands { public sealed class CommandInfo {} }
 namespace CounterStrikeSharp.API.Modules.Timers { public enum TimerFlags { REPEAT } }
@@ -36,7 +36,8 @@ namespace SharpTimer
     public sealed class PlayerTimerInfo
     {
         public global::SharpTimer.Bhop.AttemptState BhopAttempt=new(); public Guid BhopRunId; public global::SharpTimer.Bhop.VerifiedRules? BhopRules; public int BhopStyle,currentStyle,CurrentMapStage,CurrentMapCheckpoint;
-        public bool IsTimerBlocked,IsNoclip,IsTimerRunning,IsRecordingReplay;
+        public bool IsTimerBlocked,IsNoclip,IsTimerRunning,IsRecordingReplay,IsBonusTimerRunning;
+        public int TimerTicks,BonusTimerTicks,StageTicks,StartZoneJumps;public object? SetRespawnPos,SetRespawnAng;
     }
     public sealed class PlayerRecord { public string? SteamID,PlayerName,MapName; public int TimerTicks; public bool Replay; }
     public sealed class ReviewLocalizer { public string this[string key,params object[] args]=>key+":"+string.Join(",",args); }
@@ -47,8 +48,18 @@ namespace SharpTimer
         void InitializeBhopReplayFiles(){bhopReplayFiles=new(Path.Combine(Path.GetTempPath(),"bhop-ruleset-replays-"+Guid.NewGuid()));}
         bool bhopGameplayReady;
         void InitializeBhopGameplay(){bhopGameplayReady=true;}
-        void BhopObservePlayer(CCSPlayerController p){}
-        void BhopPractice(CCSPlayerController p,string reason){playerTimers[p.Slot].BhopAttempt.Practice(reason);}
+        readonly Dictionary<int,(int Tick,int MapPermit)> bhopTeleports=new();
+        readonly Dictionary<int,global::SharpTimer.Bhop.ReplayFiles.Recording> bhopRecordings=new();
+        readonly Dictionary<int,object> playerCheckpoints=new();
+        public FixVectorLeak.Vector_t? currentRespawnPos=new(1,2,3);
+        public FixVectorLeak.Vector_t? currentRespawnAng=new();
+        void RemovePlayerCollision(CCSPlayerController p) {p.PlayerPawn.Value!.Collision.CollisionGroup=16;p.PlayerPawn.Value.Collision.CollisionAttribute.CollisionGroup=16;}
+        void SetMoveType(CCSPlayerController p,MoveType_t value){p.PlayerPawn.Value!.MoveType=value;p.PlayerPawn.Value.ActualMoveType=value;}
+        public Action? DuringRestartTeleport;
+        void TeleportPlayerWithViewAngles(CCSPlayerController p,FixVectorLeak.Vector_t? pos,FixVectorLeak.Vector_t ang,FixVectorLeak.Vector_t velocity){p.PlayerPawn.Value!.InterpolationFrame++;DuringRestartTeleport?.Invoke();}
+        public void ObservePawn(CCSPlayerController p)=>BhopObservePlayer(p);
+        public void Restart(CCSPlayerController p)=>BhopRestart(p);
+        public void RawStart(CCSPlayerController p,PlayerTimerInfo t)=>BhopStart(p,t,0);
         void BhopFinishReplay(int slot){}
         void BhopRecordStart(CCSPlayerController p){}
         void BhopClearReplays(){}
@@ -75,7 +86,7 @@ namespace SharpTimer
         public void Refresh()=>PollBhop();
         public bool AdmissionReady=>bhopAdmission is {Allowed:true}&&bhopOutbox?.CanStart==true;
         public void Pump()=>BhopPump();
-        public void Start(CounterStrikeSharp.API.Core.CCSPlayerController p,PlayerTimerInfo t){t.BhopAttempt.Restart();BhopStart(p,t,0);}
+        public void Start(CounterStrikeSharp.API.Core.CCSPlayerController p,PlayerTimerInfo t){BhopRestart(p);BhopStart(p,t,0);}
         public void Finish(CounterStrikeSharp.API.Core.CCSPlayerController p,PlayerTimerInfo t,int ticks)=>BhopFinish(p,t,ticks);
         public void Backlog(int count) { for(int i=0;i<count;i++)bhopMain.Enqueue(()=>{}); }
         public bool HasCommitStatus=>bhopStatuses.Any(s=>s.Item2=="committed");
@@ -141,4 +152,23 @@ namespace SharpTimer
         public string[] currentMapOverrideDisableTelehop=[],currentMapOverrideMaxSpeedLimit=[];
         public void SeedCvars() { foreach(var name in BhopPhysicsCvars)CounterStrikeSharp.API.Modules.Cvars.ConVar.Values[name]=new(); }
     }
+}
+
+namespace CounterStrikeSharp.API.Modules.Utils {public sealed record Vector(float X,float Y,float Z);}
+namespace CounterStrikeSharp.API.Modules.Entities.Constants {public enum CollisionGroup {COLLISION_GROUP_DISSOLVING=16}}
+namespace CounterStrikeSharp.API.Core {
+    public enum MoveType_t {MOVETYPE_NONE=0,MOVETYPE_WALK=2,MOVETYPE_FLY=3,MOVETYPE_FLYGRAVITY=4,MOVETYPE_VPHYSICS=5,MOVETYPE_PUSH=6,MOVETYPE_NOCLIP=7,MOVETYPE_OBSERVER=8,MOVETYPE_LADDER=9,MOVETYPE_CUSTOM=10}
+    public sealed class PawnHandle {public Pawn? Value=new();}
+    public sealed class Pawn {
+        public bool IsValid=true;public int InterpolationFrame;
+        public MoveType_t MoveType=MoveType_t.MOVETYPE_WALK,ActualMoveType=MoveType_t.MOVETYPE_WALK;
+        public float GravityScale=1,TimeScale=1,VelocityModifier=1,Friction=1;
+        float actualGravityScale=1;public bool ThrowOnPhysicsRead;
+        public float ActualGravityScale {get=>ThrowOnPhysicsRead?throw new InvalidOperationException("unknown schema"):actualGravityScale;set=>actualGravityScale=value;}
+        public bool GravityDisabled,GravityActuallyDisabled;public Collision Collision=new();public Angles EyeAngles=new();
+        public void Teleport(object? pos,object? ang,CounterStrikeSharp.API.Modules.Utils.Vector velocity){}
+    }
+    public sealed class Angles {public FixVectorLeak.Vector_t ToQAngle_t()=>new();}
+    public sealed class Collision {public byte CollisionGroup;public Attr CollisionAttribute=new();}
+    public sealed class Attr {public byte CollisionGroup;}
 }

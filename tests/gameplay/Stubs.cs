@@ -22,14 +22,20 @@ namespace Pinned {
     }
 }
 namespace CounterStrikeSharp.API { public static class Server {public static int TickCount;} }
-namespace CounterStrikeSharp.API.Modules.Utils {public enum MoveType_t {MOVETYPE_WALK,MOVETYPE_NOCLIP} }
+namespace CounterStrikeSharp.API.Modules.Utils {}
 namespace CounterStrikeSharp.API.Modules.Entities.Constants {public enum CollisionGroup {COLLISION_GROUP_DISSOLVING=16} }
 namespace CounterStrikeSharp.API.Core {
     public sealed class CCSPlayerController {
-        public int Slot=1;public ulong SteamID=76561198010000111;public bool IsBot;public PawnHandle PlayerPawn=new();
+        public bool IsValid=true;public int Slot=1;public ulong SteamID=76561198010000111;public bool IsBot;public PawnHandle PlayerPawn=new();
     }
     public sealed class PawnHandle {public Pawn? Value=new();}
-    public sealed class Pawn {public byte InterpolationFrame;public CounterStrikeSharp.API.Modules.Utils.MoveType_t MoveType,ActualMoveType;public Collision Collision=new();}
+    public enum MoveType_t {MOVETYPE_NONE=0,MOVETYPE_WALK=2,MOVETYPE_NOCLIP=7,MOVETYPE_LADDER=9}
+    public sealed class Pawn {
+        public bool IsValid=true;public byte InterpolationFrame;
+        public MoveType_t MoveType=MoveType_t.MOVETYPE_WALK,ActualMoveType=MoveType_t.MOVETYPE_WALK;
+        public float GravityScale=1,ActualGravityScale=1,TimeScale=1,VelocityModifier=1,Friction=1;
+        public bool GravityDisabled,GravityActuallyDisabled;public Collision Collision=new();
+    }
     public sealed class Collision {public byte CollisionGroup;public Attr CollisionAttribute=new();}
     public sealed class Attr {public byte CollisionGroup;}
 }
