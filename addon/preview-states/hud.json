@@ -4,12 +4,13 @@
       "context": "bhop_emevaelx3 · Half-Sideways · Наблюдение: ОченьДлинныйКириллическийНик_76561198000000001",
       "timer": "02:34.375",
       "speed": "1542 u/s",
-      "state": "Running · зачёт закрыт · storage ready",
-      "records": "PB: 02:28.500 · SR: 01:51.000 · 7d: 02:02.375",
+      "state": "Попытка · вне зачёта",
+      "records": "PB: 02:28.500 · SR: 01:51.000 · 7д: 02:02.375",
       "keys": "Forward, Jump, Moveleft"
     },
     "add": {
-      "Root": "show size-small"
+      "Root": "show size-small",
+      "Keys": "hidden"
     }
   },
   "normal": {
@@ -17,12 +18,13 @@
       "context": "bhop_emevaelx3 · Half-Sideways · Наблюдение: ОченьДлинныйКириллическийНик_76561198000000001",
       "timer": "02:34.375",
       "speed": "1542 u/s",
-      "state": "Running · зачёт закрыт · storage ready",
-      "records": "PB: 02:28.500 · SR: 01:51.000 · 7d: 02:02.375",
+      "state": "Попытка · вне зачёта",
+      "records": "PB: 02:28.500 · SR: 01:51.000 · 7д: 02:02.375",
       "keys": "Forward, Jump, Moveleft"
     },
     "add": {
-      "Root": "show size-normal"
+      "Root": "show size-normal",
+      "Keys": "hidden"
     }
   },
   "large": {
@@ -30,12 +32,13 @@
       "context": "bhop_emevaelx3 · Half-Sideways · Наблюдение: ОченьДлинныйКириллическийНик_76561198000000001",
       "timer": "02:34.375",
       "speed": "1542 u/s",
-      "state": "Running · зачёт закрыт · storage ready",
-      "records": "PB: 02:28.500 · SR: 01:51.000 · 7d: 02:02.375",
+      "state": "Попытка · вне зачёта",
+      "records": "PB: 02:28.500 · SR: 01:51.000 · 7д: 02:02.375",
       "keys": "Forward, Jump, Moveleft"
     },
     "add": {
-      "Root": "show size-large"
+      "Root": "show size-large",
+      "Keys": "hidden"
     }
   },
   "training": {
@@ -44,11 +47,12 @@
       "timer": "02:34.375",
       "speed": "1542 u/s",
       "state": "Тренировка — без рекорда",
-      "records": "PB: 02:28.500 · SR: 01:51.000 · 7d: 02:02.375",
+      "records": "PB: 02:28.500 · SR: 01:51.000 · 7д: 02:02.375",
       "keys": "Forward, Jump, Moveleft"
     },
     "add": {
-      "Root": "show training"
+      "Root": "show training",
+      "Keys": "hidden"
     }
   },
   "pending": {
@@ -56,25 +60,40 @@
       "context": "bhop_emevaelx3 · Half-Sideways · Наблюдение: ОченьДлинныйКириллическийНик_76561198000000001",
       "timer": "02:34.375",
       "speed": "1542 u/s",
-      "state": "Finished · pending_local",
-      "records": "PB: 02:28.500 · SR: 01:51.000 · 7d: 02:02.375",
+      "state": "Финиш · вне зачёта",
+      "records": "PB: 02:28.500 · SR: 01:51.000 · 7д: 02:02.375",
       "keys": "Forward, Jump, Moveleft"
     },
     "add": {
-      "Root": "show"
+      "Root": "show",
+      "Keys": "hidden"
     }
   },
   "freecam": {
     "vars": {
-      "context": "bhop_emevaelx3 · Half-Sideways · Наблюдение: ОченьДлинныйКириллическийНик_76561198000000001",
+      "context": "bhop_emevaelx3 · Half-Sideways · Наблюдение / freecam",
       "timer": "—",
-      "speed": "1542 u/s",
-      "state": "Наблюдение / freecam",
-      "records": "PB: 02:28.500 · SR: 01:51.000 · 7d: 02:02.375",
+      "speed": "0 u/s",
+      "state": "Наблюдение",
+      "records": "Нет данных · PB: — · SR: — · 7д: —",
       "keys": "Forward, Jump, Moveleft"
     },
     "add": {
-      "Root": "show"
+      "Root": "show",
+      "Keys": "hidden"
+    }
+  },
+  "large_keys": {
+    "vars": {
+      "context": "bhop_emevaelx3 · Half-Sideways · Наблюдение: ОченьДлинныйКириллическийНик_76561198000000001",
+      "timer": "02:34.375",
+      "speed": "1542 u/s",
+      "state": "Попытка · вне зачёта",
+      "records": "PB: 02:28.500 · SR: 01:51.000 · 7д: 02:02.375",
+      "keys": "Forward, Jump, Moveleft"
+    },
+    "add": {
+      "Root": "show size-large"
     }
   }
 }

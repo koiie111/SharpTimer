@@ -3,17 +3,17 @@
   "files": [
     {
       "source": "panorama/layout/custom_game/bhop_hud.xml",
-      "source_sha256": "a9690c777428bfbcd685df14fd74fa20e81e673744480c3a713bdaa0bc8180dd",
+      "source_sha256": "c522e8718a5bf163c02ac5434856d3b7a7a9008b33959d351fe28a5a5cf13175",
       "compiled": "panorama/layout/custom_game/bhop_hud.vxml_c",
-      "sha256": "0664e4b7fa0a8fa33e4b83c325e6be2cbe0adc7ae53c2194d280392022f5b9b1",
-      "bytes": 1676
+      "sha256": "2c13e83522429c3c5aed171dd05bc0360ad00a616777fda1e8410671c1f04b9e",
+      "bytes": 1699
     },
     {
       "source": "panorama/layout/custom_game/bhop_menu.xml",
-      "source_sha256": "87117d3d03ae475147d5ad8f24d832a24b520874be661201d12e8f39e1fbf461",
+      "source_sha256": "25cc3b7a3d27e89c62d1bf11a524c516ce27f6fe65f5d185b088bf667a193869",
       "compiled": "panorama/layout/custom_game/bhop_menu.vxml_c",
-      "sha256": "f37be8e46fb163a513395e09dc2f8e381ed6b7adc2dc3bd0032745cd9c13affd",
-      "bytes": 3516
+      "sha256": "454aeb8b86ba60ac641a80d52c2d2e374658ccc6a89d1ca879f096446dca3dba",
+      "bytes": 3567
     },
     {
       "source": "panorama/layout/custom_game/bhop_probe.xml",
@@ -31,14 +31,14 @@
     },
     {
       "source": "panorama/styles/custom_game/bhop_ui.css",
-      "source_sha256": "667609993153da3a5392b74549bb915fba21cc8e0de40f48c942e00ac7bd1905",
+      "source_sha256": "e7f6ead318b2cf006eb28ee2cbba2e2ff2eed8a0d5869975bc5cf968ce07b4ee",
       "compiled": "panorama/styles/custom_game/bhop_ui.vcss_c",
-      "sha256": "6c9a5782d821bed6262f1a6267f61a36e9cff63965078341b674a96f69cc1ec4",
-      "bytes": 4154
+      "sha256": "c1ed4f5e4430169a41ebbe1d13806b95257532ba2a5f8dbe8201b83f247cc682",
+      "bytes": 5690
     }
   ],
-  "vpk_sha256": "7c5c386e4b81eff7b9465bb4b29af23df5862b4474ff1c603d5526b31ae4c3ff",
-  "vpk_bytes": 12709,
+  "vpk_sha256": "33c82960bfa98cc62c91eab0fcad5adc214cdedbbc980931ce8e81da94af97f7",
+  "vpk_bytes": 14319,
   "build": true,
   "server_load": false,
   "client_mount": false,

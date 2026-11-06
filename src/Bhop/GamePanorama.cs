@@ -13,6 +13,7 @@ public partial class SharpTimer
     readonly NativeSurface bhopSurface=new();
     readonly Dispatcher bhopDispatch=new();
     readonly Dictionary<int,(Presentation State,PlayerTimerInfo Timer)> bhopViews=new();
+    readonly Dictionary<int,PlayerTimerInfo> bhopHudSubjects=new();
     long bhopConnection;
     readonly HashSet<Viewer> bhopHudReads=new();
     double bhopWarmAt;
@@ -66,7 +67,7 @@ public partial class SharpTimer
     {
         if(!bhopViews.TryGetValue(slot,out var x))return;
         BhopHudClose(x.State);HudClass(x.State,"bhop_hud","Root","show",false,true);HudClass(x.State,"bhop_toast","Root","show",false,true);
-        BhopHudPump();bhopDispatch.Forget(x.State.Viewer);bhopViews.Remove(slot);
+        BhopHudPump();bhopDispatch.Forget(x.State.Viewer);bhopViews.Remove(slot);bhopHudSubjects.Remove(slot);
     }
     void BhopHudReset()
     {
@@ -117,7 +118,7 @@ public partial class SharpTimer
             bhopMain.Enqueue(()=>{
                 bhopHudReads.Remove(v);
                 if(!BhopHudValid(v)||s.Course!=course||s.Style!=style||!ReferenceEquals(bhopViews[v.Slot].Timer,ownerTimer))return;
-                if(s.Apply(epoch,all,week,points==null?"Очки недоступны":$"Очки: {points.Points} · {(points.Pending?"pending":"updated "+points.UpdatedAtUtcMs)}")){
+                if(s.Apply(epoch,all,week,points==null?"Очки недоступны":$"Очки: {points.Points} · {(points.Pending?"пересчитываем":points.UpdatedAtUtcMs is long updated?"обновлено "+DateTimeOffset.FromUnixTimeMilliseconds(updated).ToString("dd.MM HH:mm 'UTC'"):"дата обновления недоступна")}")){
                     s.Leader=leaders?.Rows.FirstOrDefault()?.FormattedTime??"—";s.WeekLeader=weekLeader?.Rows.FirstOrDefault()?.FormattedTime??"—";
                     if(s.Menu)BhopHudRenderMenu(s);
                 }
@@ -146,10 +147,14 @@ public partial class SharpTimer
             }
             if(subject is not {IsValid:true})subject=null;
             int target=subject?.Slot??-1;
-            if(s.Target!=target){s.Invalidate();s.Start();s.Target=target;bhopDispatch.Cancel(s.Viewer,"bhop_hud");}
             var shown=subject!=null&&playerTimers.TryGetValue(subject.Slot,out var other)?other:null;
+            if(s.Target!=target||s.TargetSteam!=(subject?.SteamID??0)||!ReferenceEquals(bhopHudSubjects.GetValueOrDefault(p.Slot),shown)){
+                s.Invalidate();s.Start();s.Target=target;s.TargetSteam=subject?.SteamID??0;
+                if(shown==null)bhopHudSubjects.Remove(p.Slot);else bhopHudSubjects[p.Slot]=shown;
+                bhopDispatch.Cancel(s.Viewer,"bhop_hud");if(s.Menu)BhopHudRenderMenu(s);
+            }
             int style=shown?.currentStyle??t.currentStyle;long course=bhopAdmission?.CourseRevisionId??0;
-            if(s.Style!=style||s.Course!=course){s.Invalidate();s.Start();s.Style=style;s.Course=course;s.Offset=0;}
+            if(s.Style!=style||s.Course!=course){s.Invalidate();s.Start();s.Style=style;s.Course=course;s.Offset=0;if(s.Menu)BhopHudRenderMenu(s);}
             if(course==0&&s.Status!="Карта/версия не подтверждены · таблицы недоступны"){
                 s.Status="Карта/версия не подтверждены · таблицы недоступны";
                 if(s.Menu)BhopHudRenderMenu(s);
@@ -167,13 +172,15 @@ public partial class SharpTimer
             var pawn=subject?.PlayerPawn.Value;
             var velocity=pawn is {IsValid:true}?pawn.AbsVelocity:null;
             HudVar(s,"bhop_hud","speed",$"{(velocity==null?0:Math.Sqrt(velocity.X*velocity.X+velocity.Y*velocity.Y)):0} u/s");
-            HudVar(s,"bhop_hud","state",subject==null?"Наблюдение":shown?.BhopAttempt.Mode==AttemptMode.Practice?"Тренировка — без рекорда":shown?.IsReplaying==true?"REPLAY":$"{shown?.BhopAttempt.Mode} · {(BhopStorage.RankedStartAllowed?"ranked":"зачёт закрыт")} · {BhopStorageHealth}");
-            HudVar(s,"bhop_hud","records",$"{(s.All==null||s.Week==null?"Данные недоступны / pending · ":s.All.Stale||s.Week.Stale?"STALE · ":"")}PB: {s.All?.Self?.FormattedTime??"—"} · SR: {s.Leader} · 7d: {s.WeekLeader}");
+            string attempt=shown?.BhopAttempt.Mode switch {AttemptMode.Running=>"Попытка",AttemptMode.Finished=>"Финиш",AttemptMode.Stopped=>"Остановлено",_=>"На старте"};
+            string storage=BhopStorageHealth switch {"ready"=>"","starting"=>" · подключение хранилища","queue_pressure"=>" · очередь заполнена","delivery_delayed"=>" · сохранение задержано",_=>" · хранилище недоступно"};
+            HudVar(s,"bhop_hud","state",subject==null?"Наблюдение":shown?.BhopAttempt.Mode==AttemptMode.Practice?"Тренировка — без рекорда":shown?.IsReplaying==true?"Реплей":$"{attempt} · {(BhopStorage.RankedStartAllowed?"зачёт":"вне зачёта")}{storage}");
+            HudVar(s,"bhop_hud","records",$"{(s.All==null||s.Week==null?"Нет данных · ":s.All.Stale||s.Week.Stale?"Архив · ":"")}PB: {s.All?.Self?.FormattedTime??"—"} · SR: {s.Leader} · 7д: {s.WeekLeader}");
             HudVar(s,"bhop_hud","keys",subject==null?"—":subject.Buttons.ToString());
             HudClass(s,"bhop_toast","Root","show",s.Finish!=Guid.Empty&&now<s.FinishUntil);
             HudVar(s,"bhop_toast","finish",s.FinishTime+" · Δ PB "+s.FinishDelta);
             HudVar(s,"bhop_toast","places",s.FinishPlaces);
-            HudVar(s,"bhop_toast","storage",s.FinishStorage);
+            HudVar(s,"bhop_toast","storage",s.FinishStorage switch {"committed"=>"Сохранено","queued"=>"В очереди сохранения","pending_local"=>"Сохраняем результат…","pending_content_check"=>"Проверяем прохождение…",_=>"Сохранение не подтверждено · подробности в чате"});
             // Text setters have no native ACK: periodically resend a complete snapshot.
             if(now>=s.Resend){s.Resend=now+5;bhopDispatch.Cancel(s.Viewer,"bhop_hud");if(s.Menu)BhopHudRenderMenu(s);bhopDispatch.Cancel(s.Viewer,"bhop_toast");}
         }
@@ -186,23 +193,36 @@ public partial class SharpTimer
             HudVar(s,"bhop_menu","title","BHOP delivery probe · закрыть кнопкой / !bhop");
             HudClass(s,"bhop_menu","Root","show",true);HudPut(s,"bhop_menu","Root","","capture","1");return;
         }
-        HudVar(s,"bhop_menu","title","BHOP · "+s.Tab+" · "+GetNamedStyle(s.Style));
+        string tabTitle=s.Tab switch {"home"=>"Играть","style"=>"Стиль","records"=>"Рекорды","progress"=>"Мой прогресс","practice"=>"Тренировка","replay"=>"Реплеи","prefs"=>"Настройки",_=>"Помощь"};
+        var prefs=bhopViews[s.Viewer.Slot].Timer;
+        HudVar(s,"bhop_menu","title","BHOP · "+tabTitle+" · "+GetNamedStyle(s.Style));
         HudVar(s,"bhop_menu","status",s.Loading?"Загрузка…":s.Status);
         string detail=s.Tab switch {
-            "help"=>"SW/HSW: ограничения направлений ядра. Равные времена: исходная длительность → дата → run_id. !helpbhop",
-            "practice"=>"Тренировка — без рекорда. !cp / !tp / !noclip · !r — только новый старт",
-            "prefs"=>$"{bhopViews[s.Viewer.Slot].Timer.BhopHudSize} · speed={bhopViews[s.Viewer.Slot].Timer.BhopHudSpeed} · records={bhopViews[s.Viewer.Slot].Timer.BhopHudRecords} · keys={!bhopViews[s.Viewer.Slot].Timer.HideKeys} · hide players={bhopViews[s.Viewer.Slot].Timer.HidePlayers}",
-            "replay"=>"!replay all|weekly|pb|recent [1..10] · !stopreplay. Один бот; повтор заменяет вашу заявку.",
+            "help"=>"Команды: !r · !style auto|sw|hsw · !top · !weekly · !pb · !helpbhop. Закрыть меню: !bhop. SW/HSW ограничивают направления движения.",
+            "practice"=>"Сохраните позицию и возвращайтесь к ней. Тренировка и полёт не дают рекордов; перезапуск начинает новую попытку.",
+            "prefs"=>$"HUD: {(prefs.HideTimerHud?"скрыт":"виден")} · Скорость: {(prefs.BhopHudSpeed?"вкл":"выкл")} · Рекорды: {(prefs.BhopHudRecords?"вкл":"выкл")} · Клавиши: {(prefs.HideKeys?"выкл":"вкл")} · Скрыть игроков: {(prefs.HidePlayers?"вкл":"выкл")}",
+            "replay"=>"Один бот на сервер. Выберите запись; повторный запрос заменит вашу заявку. Состояние заявки появится в чате.",
             "progress"=>$"PB: {s.All?.Self?.FormattedTime??"—"} · all #{s.All?.Self?.Place.ToString()??"—"} · 7d #{s.Week?.Self?.Place.ToString()??"—"} · {s.Summary}",
-            _=>"!r · !style auto|sw|hsw · !top / !weekly / !pb. Таблица 10 строк, без запуска реплея по позиции строки."
+            "records"=>"По одному лучшему результату игрока за выбранный период. Для просмотра записи откройте «Реплеи».",
+            "style"=>"Выберите стиль для новой попытки. Auto — свободное движение; SW и HSW ограничивают направления.",
+            _=>"Перезапуск возвращает на старт. Выберите стиль, откройте рекорды или потренируйте сложный участок."
         };
         HudVar(s,"bhop_menu","detail",detail);
-        foreach(var tab in HudContract.Tabs)HudClass(s,"bhop_menu","section_"+tab,"hidden",s.Tab!=tab);
+        foreach(var tab in HudContract.Tabs){HudClass(s,"bhop_menu","section_"+tab,"hidden",s.Tab!=tab);HudClass(s,"bhop_menu","tab_"+tab,"chosen",s.Tab==tab);}
+        foreach(var period in new[]{"all","7d"})HudClass(s,"bhop_menu",period,"chosen",s.Period==period);
+        foreach(var (key,on) in new[]{("hidden",!prefs.HideTimerHud),("keys",!prefs.HideKeys),("players",prefs.HidePlayers),("speed",prefs.BhopHudSpeed),("records",prefs.BhopHudRecords),("small",prefs.BhopHudSize=="small"),("normal",prefs.BhopHudSize=="normal"),("large",prefs.BhopHudSize=="large")})
+            HudClass(s,"bhop_menu","pref_"+key,"chosen",on);
+        foreach(var (key,style) in new[]{("auto",0),("sw",2),("hsw",9)})HudClass(s,"bhop_menu","style_"+key,"chosen",s.Style==style);
+        long total=(s.Period=="all"?s.All:s.Week)?.Total??0;
+        HudClass(s,"bhop_menu","prev","muted",s.Loading||s.Offset==0);
+        HudClass(s,"bhop_menu","next","muted",s.Loading||s.Offset+10>=total);
+        HudVar(s,"bhop_menu","size_hint","Размер HUD");
         for(int i=0;i<10;i++){
             var row=s.Rows.ElementAtOrDefault(i);
-            HudVar(s,"bhop_menu","row_"+i,row==null?"—":$"#{row.Place} {row.FormattedTime} · {Presentation.Text(row.PlayerName,48)} · replay {row.ReplayState}");
+            HudClass(s,"bhop_menu","Row_"+i,"hidden",row==null);
+            HudVar(s,"bhop_menu","row_"+i,row==null?"—":$"#{row.Place} {row.FormattedTime} · {Presentation.Text(row.PlayerName,48)} · {(row.ReplayState=="ready"?"реплей":"без записи")}");
         }
-        HudVar(s,"bhop_menu","page",$"{s.Period} · {s.Offset+1}–{s.Offset+s.Rows.Count} / {(s.Period=="all"?s.All:s.Week)?.Total??0}");
+        HudVar(s,"bhop_menu","page",s.Loading?"Загрузка результатов…":s.Rows.Count==0?"Нет строк для отображения":$"{(s.Period=="all"?"За всё время":"За 7 дней")} · {s.Offset+1}–{s.Offset+s.Rows.Count} из {total}");
         HudClass(s,"bhop_menu","Root","show",true);
         HudPut(s,"bhop_menu","Root","","capture","1");s.ClickAfter=HudNow+0.3;
     }

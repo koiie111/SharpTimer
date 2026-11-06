@@ -63,6 +63,21 @@ foreach(var race in new[]{"close","reuse","steam","map","layout","style","target
 }
 // Same slot, new connection generation even with the same SteamID.
 sa=State(a);var oldViewer=sa.Viewer;Call(plugin,"BhopHudRemove",a.Slot);a=Add(1,a.SteamID);Tick();Check(State(a).Viewer.Connection!=oldViewer.Connection,"same Steam reconnect has new connection generation");
+// A spectator target can reconnect into the same slot without a target-index change.
+var targets=(Dictionary<uint,CCSPlayerController>)Get(plugin,"specTargets");
+a.PawnIsAlive=false;targets[0]=b;Tick();
+foreach(bool sameSteam in new[]{false,true}){
+ for(int i=0;i<100;i++){await Task.Delay(2);Flush();if(((HashSet<Viewer>)Get(plugin,"bhopHudReads")).Count==0)break;}
+ sa=State(a);sa.NextRead=now+100;
+ var gate=new TaskCompletionSource<LeaderboardPage>(TaskCreationOptions.RunContinuationsAsynchronously);
+ plugin.ReadHandler=q=>gate.Task;Call(plugin,"BhopHudRead",sa,b,timers[b.Slot]);int oldEpoch=sa.Epoch;
+ b=Add(2,sameSteam?b.SteamID:b.SteamID+1);targets[0]=b;Tick();
+ Check(sa.Epoch>oldEpoch&&sa.All==null,sameSteam?"same-Steam target timer replacement clears snapshot":"target Steam replacement in same slot clears snapshot");
+ gate.SetResult(new(new(1,0,"all",1000),[],0,null,1,false,1000));
+ for(int i=0;i<100;i++){await Task.Delay(2);Flush();if(((HashSet<Viewer>)Get(plugin,"bhopHudReads")).Count==0)break;}
+ Check(sa.All==null,"reused spectator target rejects old async page");
+}
+plugin.ReadHandler=q=>Task.FromResult(new LeaderboardPage(q,[],0,null,1,false,q.AsOfUtcMs));a.PawnIsAlive=true;Tick();
 // Delete entity and reopen: full state recreated, no stale capture.
 Call(plugin,"BhopHudToggle",a);Tick();Surf().Layouts["bhop_menu"].IsValid=false;Tick();Check(!State(a).Menu&&Surf().Ready,"deleted layout rebuilds hidden snapshot");
 var s=State(a);var run=Guid.NewGuid();s.Finished(run,now,"00:20.000","−00:01.000");double expiry=s.FinishUntil;
@@ -83,6 +98,30 @@ var lease=s.FinishUntil;Call(plugin,"BhopHudCommitted",a,dto);
 for(int i=0;i<30;i++){await Task.Delay(2);Flush();if(s.FinishPlaces.Contains("#12"))break;}
 Check(s.FinishStorage=="committed"&&s.FinishPlaces=="all #12 · 7d #3"&&s.FinishUntil==lease,"actual commit shows two places without extending toast");
 s.Start();Call(plugin,"BhopHudCommitted",a,dto);Check(s.Finish==Guid.Empty,"late actual commit cannot rearm old finish");
+// Optional visual fixtures come from actual presenter writes, including active classes.
+if(args.Length==2&&args[0]=="--preview-states"){
+ var snapshots=new Dictionary<string,object>();
+ s=State(a);s.Menu=true;s.Style=9;s.Period="7d";s.Offset=10;
+ var rows=Enumerable.Range(0,10).Select(i=>new LeaderboardRow(11+i,Guid.NewGuid(),a.SteamID.ToString(),"ОченьДлинныйКириллическийНик_"+new string('Я',60),9880,15625000,1800000000000,"ready")).ToArray();
+ var page=new LeaderboardPage(new(1,0,"7d",1800000000000),rows,35,rows[0],1,false,1800000000000);
+ void Capture(string name,string tab,string status="",bool loading=false){
+  s.Tab=tab;s.Status=status;s.Loading=loading;s.Rows=name=="records"?rows:[];s.All=page;s.Week=page;
+  ((Dispatcher)Get(plugin,"bhopDispatch")).Cancel(s.Viewer);Surf().Writes.Clear();Call(plugin,"BhopHudRenderMenu",s);
+  for(int frame=0;frame<6;frame++){Server.TickCount++;Call(plugin,"BhopHudPump");}
+  var writes=Surf().Writes.Where(x=>x.Viewer==s.Viewer&&x.Write.Key.Layout=="bhop_menu").Select(x=>x.Write).ToArray();
+  var vars=writes.Where(w=>w.Key.Kind=="var").ToDictionary(w=>w.Key.Name,w=>w.Value);
+  var add=writes.Where(w=>w.Key.Kind=="class"&&w.Value=="1").GroupBy(w=>w.Key.Target).ToDictionary(g=>g.Key,g=>string.Join(' ',g.Select(w=>w.Key.Name)));
+  var remove=writes.Where(w=>w.Key.Kind=="class"&&w.Value=="0").GroupBy(w=>w.Key.Target).ToDictionary(g=>g.Key,g=>string.Join(' ',g.Select(w=>w.Key.Name)));
+  snapshots[name]=new{vars,add,remove};
+  Check(add.GetValueOrDefault("tab_"+tab)=="chosen"&&add.GetValueOrDefault("7d")=="chosen",name+" presenter exports active tab/period");
+  Check(!vars["page"].Contains("1–0"),name+" page avoids inverted empty range");
+ }
+ Capture("records","records");Capture("loading","records",loading:true);Capture("empty","records","Нет результатов");
+ Capture("error","records","Ошибка хранилища · повторите запрос");Capture("practice","practice","Тренировка — без рекорда");
+ Capture("prefs","prefs","Настройки поставлены в очередь сохранения");Capture("replay","replay","Запрос отправлен · итог в чате");
+ Capture("home","home");Capture("style","style");Capture("progress","progress");Capture("help","help");
+ System.IO.File.WriteAllText(args[1],System.Text.Json.JsonSerializer.Serialize(snapshots,new System.Text.Json.JsonSerializerOptions{WriteIndented=true,Encoder=System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping})+Environment.NewLine);
+}
 Environment.SetEnvironmentVariable("BHOP_PANORAMA_PROBE","true");Call(plugin,"BhopHudReset");Tick();
 int probeStart=Surf().Writes.Count;Call(plugin,"BhopHudToggle",a);Tick();Check(State(a).Menu,"minimal delivery probe opens using same presenter");
 Check(!Surf().Writes.Skip(probeStart).Any(x=>x.Write.Key.Layout=="bhop_hud"&&x.Write.Key.Name=="show"&&x.Write.Value=="1"),"probe keeps persistent HUD hidden");

@@ -76,3 +76,24 @@ browser viewport/масштаб для приближения ui-scale; в VPK �
 Geometry gate: tools/check-hud-preview.py --browser <chrome.exe> --evidence <dir>,
 где preview-final-4x3 и preview-final-16x9 — выходы. Реальные ui-scale, font,
 клики, capture и delivery подтверждаются только клиентами.
+
+## Отдельное ревью B4, 06.11.2026
+
+Локально исправлены spectator target slot/Steam/timer reuse, выбранные вкладка/
+период/настройки, toolbar рекордов, пустые строки и подписи. Кнопки по-прежнему
+используют прежние server actions и command alternatives из manifest. Постоянный
+HUD и toast уменьшены после просмотра реальных CS2 stills и замечания владельца:
+normal 360×101, large 432×123 (с keys 432×143); toast 400×80 в browser 1280×960.
+Значения зависят от font/ui-scale и не являются native measurement. На 4:3 остаётся
+пересечение с раскрытым чатом и ближайшей лестницей; окончательная компоновка в
+BHOP movement/landing и читаемость small pending live. Это не launch acceptance.
+
+49 lifecycle + 22 fixture assertions; 40 final preview states / 540 assertions,
+сравнение с 28 original pages. `tools/review-hud-preview.cjs --evidence <review>
+--before <original-b4>` использует Playwright (`NODE_PATH` к установленному пакету)
+и точный viewport 1280×960/1920×1080, сохраняет PNG и geometry.json. Сначала получить
+HTML pinned preview командами выше, без необходимости его `--png`. Это устраняет
+расхождение высоты viewport у CLI headless screenshot на этом Windows.
+Fixture menu экспортируется actual harness (tests/panorama/README.md).
+Полный визуальный разбор, provenance, до/после и pending — website
+plans/bhop/panorama/REVIEW-UX.md и reviews/B4.md; логи b4-review рядом с прежними b4.

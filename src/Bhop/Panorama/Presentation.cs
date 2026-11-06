@@ -9,6 +9,7 @@ public sealed class Presentation(Viewer viewer)
     public bool Menu;
     public string Tab="home", Period="7d", Status="", Summary="";
     public int Offset, Epoch, Style, Target=-1;
+    public ulong TargetSteam;
     public long Course;
     public bool Loading;
     public string Leader="—", WeekLeader="—";

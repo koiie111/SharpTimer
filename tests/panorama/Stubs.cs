@@ -55,7 +55,7 @@ namespace SharpTimer {
   public Func<LeaderboardRequest,Task<LeaderboardPage>> ReadHandler=q=>Task.FromResult(new LeaderboardPage(q,[],0,null,1,false,q.AsOfUtcMs));
   public Task<LeaderboardPage> ReadBhop(LeaderboardRequest q)=>ReadHandler(q);
   public Task<SharpTimerAPI.Bhop.PlayerPoints> ReadBhopPoints(string s,long n)=>Task.FromResult(new SharpTimerAPI.Bhop.PlayerPoints(s,100,n,false));
-  string GetNamedStyle(int s)=>s.ToString();bool BhopPlayable(CCSPlayerController p)=>p.PawnIsAlive;
+  string GetNamedStyle(int s)=>s switch{0=>"Normal",2=>"Sideways",9=>"Half-Sideways",_=>s.ToString()};bool BhopPlayable(CCSPlayerController p)=>p.PawnIsAlive;
   public readonly List<string> Actions=[];
   void BhopRestart(CCSPlayerController p)=>Actions.Add("restart");void setStyle(CCSPlayerController p,int s)=>Actions.Add("style"+s);
   void BhopPractice(CCSPlayerController p,string s)=>Actions.Add(s);void BhopNoclip(CCSPlayerController p)=>Actions.Add("noclip");

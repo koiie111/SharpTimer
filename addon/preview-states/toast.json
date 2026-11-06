@@ -3,7 +3,7 @@
     "vars": {
       "finish": "02:34.375 · Δ PB −00:01.125",
       "places": "all #12 · 7d #3",
-      "storage": "pending_local"
+      "storage": "Сохраняем результат…"
     },
     "add": {
       "Root": "show"
@@ -13,7 +13,7 @@
     "vars": {
       "finish": "02:34.375 · Δ PB −00:01.125",
       "places": "all #12 · 7d #3",
-      "storage": "committed"
+      "storage": "Сохранено"
     },
     "add": {
       "Root": "show"
