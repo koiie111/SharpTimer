@@ -1,0 +1,5 @@
+# Compiled evidence hashes refer to these exact UTF-8/LF source bytes.
+/addon/panorama/** text eol=lf
+/addon/contract.json text eol=lf
+/src/Bhop/Panorama/HudContract.cs text eol=lf
+/addon/dist/*.vpk binary
