@@ -90,7 +90,13 @@ public partial class SharpTimer
                 if(owner.Generation==bhopGeneration&&connectedPlayers.TryGetValue(owner.Slot,out var p)&&p.IsValid&&p.SteamID==owner.Steam&&
                     playerTimers.TryGetValue(owner.Slot,out var t)&&ReferenceEquals(t,owner.Timer))
                     Utils.PrintToChat(p,$"BHOP: {item.Item2} ({item.Item1})");
-                if(item.Item2 is not ("queued" or "delivery_pending"))bhopFinishPlayers.Remove(item.Item1);
+                if(item.Item2 is not ("queued" or "delivery_pending"))
+                {
+                    // A commit callback may still be behind this pump's 32-action budget.
+                    // Keep its owner until earlier game actions have had a chance to run.
+                    var finishedId=item.Item1;
+                    bhopMain.Enqueue(()=>bhopFinishPlayers.Remove(finishedId));
+                }
             }
         }
     }

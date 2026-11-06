@@ -769,11 +769,13 @@ public partial class SharpTimer
 
         var timer = AddTimer(adServerRecordTimer, () =>
         {
+            var map = currentMapName!;
+            var generation = bhopGeneration;
             Task.Run(async () =>
             {
                 Utils.LogDebug($"Running Server Record AD...");
 
-                Dictionary<int, PlayerRecord> cachedSortedRecords = await GetSortedRecordsFromDatabase(1, 0, "", 0, GetModeName(defaultMode));
+                Dictionary<int, PlayerRecord> cachedSortedRecords = await GetSortedRecordsFromDatabase(1, 0, map, 0, GetModeName(defaultMode));
                 
                 if (cachedSortedRecords.Count == 0)
                 {
@@ -781,13 +783,15 @@ public partial class SharpTimer
                     return;
                 }
 
-                Server.NextFrame(() => Utils.PrintToChatAll(Localizer["current_sr", currentMapName!]));
-
                 var serverRecord = cachedSortedRecords.FirstOrDefault();
                 string playerName = serverRecord.Value.PlayerName!; // Get the player name from the dictionary value
                 int timerTicks = serverRecord.Value.TimerTicks; // Get the timer ticks from the dictionary value
-                Server.NextFrame(() =>
-                    Utils.PrintToChatAll(Localizer["current_sr_player", playerName, Utils.FormatTime(timerTicks)]));
+                bhopMain.Enqueue(() =>
+                {
+                    if (generation != bhopGeneration || currentMapName != map) return;
+                    Utils.PrintToChatAll(Localizer["current_sr", map]);
+                    Utils.PrintToChatAll(Localizer["current_sr_player", playerName, Utils.FormatTime(timerTicks)]);
+                });
             });
         }, TimerFlags.REPEAT);
 
