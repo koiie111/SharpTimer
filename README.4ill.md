@@ -2,7 +2,8 @@
 
 Local isolated fork of SharpTimer v0.4.2, upstream commit
 `deaf86087389e76178730607e3a26c7ac82bdeef`, branch `codex/bhop`.
-Upstream LICENSE and capability/assembly names are preserved. No owner remote exists yet.
+Upstream LICENSE and capability/assembly names are preserved. Owner fork:
+`https://github.com/koiie111/SharpTimer`, published branch `codex/bhop`.
 
 Build: `dotnet restore src/SharpTimer.csproj --locked-mode`, then
 `dotnet build src/SharpTimer.csproj -c Release --no-restore` (.NET SDK 10.0.400).
