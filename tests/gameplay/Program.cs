@@ -45,6 +45,17 @@ t.BhopAttempt.Restart();t.BhopAttempt.Start(true);t.BhopRules=new();
 p.PlayerPawn.Value.ActualGravityScale=.5f;native.Observe(p);p.PlayerPawn.Value.ActualGravityScale=1f;native.Observe(p);
 Check(t.BhopRules==null&&!t.BhopAttempt.Armed&&!t.BhopAttempt.Finish()&&!native.bhopRecordings.ContainsKey(p.Slot),"pawn gravity change/restore cancels attempt and removes recorder");
 Check(await rejectedRecording.Finish()==null,"pawn physics rejected replay never publishes");
+var pawn=p.PlayerPawn.Value!;
+foreach(bool handle in new[]{true,false}) {
+    var unreadableRecording=files.Begin(Guid.NewGuid(),Guid.NewGuid(),9201,0);unreadableRecording.Add(sample);
+    native.bhopRecordings[p.Slot]=unreadableRecording;
+    t.BhopAttempt.Restart();t.BhopAttempt.Start(true);t.BhopRules=new();
+    if(handle)p.PlayerPawn.ThrowOnRead=true;else pawn.ThrowOnInterpolationRead=true;
+    native.Observe(p);p.PlayerPawn.ThrowOnRead=false;pawn.ThrowOnInterpolationRead=false;native.Observe(p);
+    Check(t.BhopRules==null&&!t.BhopAttempt.Armed&&t.BhopAttempt.Reason=="pawn_physics_unknown"&&!native.bhopRecordings.ContainsKey(p.Slot),
+        (handle?"pawn handle":"interpolation witness")+" read failure latches practice and aborts recorder");
+    Check(await unreadableRecording.Finish()==null,"unreadable pawn replay never publishes");
+}
 for(int i=0;i<10;i++){Check(native.Save(p),"checkpoint accepted "+(i+1));native.playerCheckpoints.TryAdd(p.Slot,new());native.playerCheckpoints[p.Slot].Add(new());}
 Check(!native.Save(p)&&!t.BhopAttempt.Armed,"checkpoint limit 10 and common practice gate");
 var cp=new PlayerCheckpoint{Owner=p.SteamID,MapGeneration=1,Style=0,Course=0};

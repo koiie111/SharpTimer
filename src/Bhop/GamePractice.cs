@@ -36,25 +36,33 @@ public partial class SharpTimer
             else if(pawn.Friction!=1f)reason="pawn_friction";
         }catch {reason="pawn_physics_unknown";}
         if(reason==null)return true;
-        if(playerTimers.TryGetValue(p.Slot,out var t)&&t.BhopAttempt.Reason!=reason)
+        bool notify=playerTimers.TryGetValue(p.Slot,out var t)&&t.BhopAttempt.Reason!=reason;
+        BhopPractice(p,reason);
+        if(notify&&p.IsValid)
             Utils.PrintToChat(p,$"BHOP: training — no record ({reason}); !r — новый старт");
-        BhopPractice(p,reason);return false;
+        return false;
     }
     bool BhopObservePlayer(CCSPlayerController p)
     {
-        bool physics=BhopCheckPawn(p);
-        if(p.IsBot||!playerTimers.TryGetValue(p.Slot,out var t)||p.PlayerPawn.Value is not {IsValid:true} pawn)return false;
-        int tick=pawn.InterpolationFrame;
-        int permit=bhopTeleports.TryGetValue(p.Slot,out var previous)?previous.MapPermit:-2;
-        if(bhopTeleports.TryGetValue(p.Slot,out var old)&&old.Tick!=tick) {
-            if(((old.Tick+1)&255)!=tick || (old.MapPermit!=Server.TickCount&&old.MapPermit!=Server.TickCount-1))BhopPractice(p,"external_teleport");
-            // One trigger grants one discontinuity, even when another observer runs in the same tick.
-            permit=-2;
+        if(!BhopCheckPawn(p))return false;
+        try {
+            if(!playerTimers.ContainsKey(p.Slot))return false;
+            if(p.PlayerPawn.Value is not {IsValid:true} pawn){BhopPractice(p,"pawn_physics_unknown");return false;}
+            int tick=pawn.InterpolationFrame;
+            int permit=bhopTeleports.TryGetValue(p.Slot,out var previous)?previous.MapPermit:-2;
+            if(bhopTeleports.TryGetValue(p.Slot,out var old)&&old.Tick!=tick) {
+                if(((old.Tick+1)&255)!=tick || (old.MapPermit!=Server.TickCount&&old.MapPermit!=Server.TickCount-1))BhopPractice(p,"external_teleport");
+                // One trigger grants one discontinuity, even when another observer runs in the same tick.
+                permit=-2;
+            }
+            bhopTeleports[p.Slot]=(tick,permit);
+            // Collision isolation is role-independent, reapplied after spawn.
+            if(pawn.Collision.CollisionGroup!=(byte)CollisionGroup.COLLISION_GROUP_DISSOLVING || pawn.Collision.CollisionAttribute.CollisionGroup!=(byte)CollisionGroup.COLLISION_GROUP_DISSOLVING)RemovePlayerCollision(p);
+            return true;
+        }catch {
+            // An unreadable discontinuity witness cannot leave the old attempt admitted.
+            BhopPractice(p,"pawn_physics_unknown");return false;
         }
-        bhopTeleports[p.Slot]=(tick,permit);
-        // Collision isolation is role-independent, reapplied after spawn.
-        if(pawn.Collision.CollisionGroup!=(byte)CollisionGroup.COLLISION_GROUP_DISSOLVING || pawn.Collision.CollisionAttribute.CollisionGroup!=(byte)CollisionGroup.COLLISION_GROUP_DISSOLVING)RemovePlayerCollision(p);
-        return physics;
     }
     void BhopMapTeleport(CCSPlayerController p)
     {

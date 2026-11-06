@@ -56,7 +56,7 @@ namespace SharpTimer
         void RemovePlayerCollision(CCSPlayerController p) {p.PlayerPawn.Value!.Collision.CollisionGroup=16;p.PlayerPawn.Value.Collision.CollisionAttribute.CollisionGroup=16;}
         void SetMoveType(CCSPlayerController p,MoveType_t value){p.PlayerPawn.Value!.MoveType=value;p.PlayerPawn.Value.ActualMoveType=value;}
         public Action? DuringRestartTeleport;
-        void TeleportPlayerWithViewAngles(CCSPlayerController p,FixVectorLeak.Vector_t? pos,FixVectorLeak.Vector_t ang,FixVectorLeak.Vector_t velocity){p.PlayerPawn.Value!.InterpolationFrame++;DuringRestartTeleport?.Invoke();}
+        void TeleportPlayerWithViewAngles(CCSPlayerController p,FixVectorLeak.Vector_t? pos,FixVectorLeak.Vector_t ang,FixVectorLeak.Vector_t velocity){p.PlayerPawn.Value!.Teleport(pos,ang,new(velocity.X,velocity.Y,velocity.Z));p.PlayerPawn.Value.InterpolationFrame++;DuringRestartTeleport?.Invoke();}
         public void ObservePawn(CCSPlayerController p)=>BhopObservePlayer(p);
         public void Restart(CCSPlayerController p)=>BhopRestart(p);
         public void RawStart(CCSPlayerController p,PlayerTimerInfo t)=>BhopStart(p,t,0);
@@ -158,15 +158,20 @@ namespace CounterStrikeSharp.API.Modules.Utils {public sealed record Vector(floa
 namespace CounterStrikeSharp.API.Modules.Entities.Constants {public enum CollisionGroup {COLLISION_GROUP_DISSOLVING=16}}
 namespace CounterStrikeSharp.API.Core {
     public enum MoveType_t {MOVETYPE_NONE=0,MOVETYPE_WALK=2,MOVETYPE_FLY=3,MOVETYPE_FLYGRAVITY=4,MOVETYPE_VPHYSICS=5,MOVETYPE_PUSH=6,MOVETYPE_NOCLIP=7,MOVETYPE_OBSERVER=8,MOVETYPE_LADDER=9,MOVETYPE_CUSTOM=10}
-    public sealed class PawnHandle {public Pawn? Value=new();}
+    public sealed class PawnHandle {
+        Pawn? pawn=new();public bool ThrowOnRead;
+        public Pawn? Value {get=>ThrowOnRead?throw new InvalidOperationException("unknown pawn handle"):pawn;set=>pawn=value;}
+    }
     public sealed class Pawn {
-        public bool IsValid=true;public int InterpolationFrame;
+        public bool IsValid=true,ThrowOnInterpolationRead;int interpolationFrame;
+        public int InterpolationFrame {get=>ThrowOnInterpolationRead?throw new InvalidOperationException("unknown interpolation witness"):interpolationFrame;set=>interpolationFrame=value;}
         public MoveType_t MoveType=MoveType_t.MOVETYPE_WALK,ActualMoveType=MoveType_t.MOVETYPE_WALK;
         public float GravityScale=1,TimeScale=1,VelocityModifier=1,Friction=1;
         float actualGravityScale=1;public bool ThrowOnPhysicsRead;
         public float ActualGravityScale {get=>ThrowOnPhysicsRead?throw new InvalidOperationException("unknown schema"):actualGravityScale;set=>actualGravityScale=value;}
         public bool GravityDisabled,GravityActuallyDisabled;public Collision Collision=new();public Angles EyeAngles=new();
-        public void Teleport(object? pos,object? ang,CounterStrikeSharp.API.Modules.Utils.Vector velocity){}
+        public CounterStrikeSharp.API.Modules.Utils.Vector Velocity=new(0,0,0);public int VelocityTeleports;
+        public void Teleport(object? pos,object? ang,CounterStrikeSharp.API.Modules.Utils.Vector velocity){Velocity=velocity;VelocityTeleports++;}
     }
     public sealed class Angles {public FixVectorLeak.Vector_t ToQAngle_t()=>new();}
     public sealed class Collision {public byte CollisionGroup;public Attr CollisionAttribute=new();}

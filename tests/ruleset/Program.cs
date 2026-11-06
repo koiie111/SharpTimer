@@ -89,7 +89,7 @@ try
             case "GravityScale":pawn.GravityScale=value;break;case "ActualGravityScale":pawn.ActualGravityScale=value;break;
             case "TimeScale":pawn.TimeScale=value;break;case "VelocityModifier":pawn.VelocityModifier=value;break;case "Friction":pawn.Friction=value;break;
         }}
-        foreach(float bad in new[]{0f,.5f,1.5f,float.NaN,float.PositiveInfinity})
+        foreach(float bad in new[]{0f,.5f,1.5f,float.NaN,float.PositiveInfinity,float.NegativeInfinity})
             negatives.Add(($"{field}={bad}",()=>Set(bad),()=>Set(1f)));
     }
     negatives.Add(("GravityDisabled",()=>pawn.GravityDisabled=true,()=>pawn.GravityDisabled=false));
@@ -97,10 +97,16 @@ try
     negatives.Add(("missing pawn",()=>player.PlayerPawn.Value=null,()=>player.PlayerPawn.Value=pawn));
     negatives.Add(("invalid pawn",()=>pawn.IsValid=false,()=>pawn.IsValid=true));
     negatives.Add(("unknown native physics",()=>pawn.ThrowOnPhysicsRead=true,()=>pawn.ThrowOnPhysicsRead=false));
+    negatives.Add(("unreadable pawn handle",()=>player.PlayerPawn.ThrowOnRead=true,()=>player.PlayerPawn.ThrowOnRead=false));
+    negatives.Add(("unreadable interpolation witness",()=>pawn.ThrowOnInterpolationRead=true,()=>pawn.ThrowOnInterpolationRead=false));
     var deniedIds=new HashSet<Guid>();
     foreach(int style in new[]{0,2,9})foreach(ulong steam in new[]{76561198010000999UL,76561198010000998UL}) {
         // Distinct ordinary/privileged identities use identical gates: no permissions are queried.
         player.SteamID=steam;timer.currentStyle=style;
+        pawn.Velocity=new(800,-400,1600);int teleports=pawn.VelocityTeleports;
+        plugin.Restart(player);
+        Check(pawn.Velocity==new CounterStrikeSharp.API.Modules.Utils.Vector(0,0,0)&&pawn.VelocityTeleports==teleports+2,
+            $"{style}/{steam} actual restart zeroes impulse at both native teleports");
         foreach(var (name,change,restore) in negatives) {
             plugin.Restart(player);change();plugin.RawStart(player,timer);var id=timer.BhopRunId;deniedIds.Add(id);
             Check(timer.BhopRules==null&&!timer.BhopAttempt.Armed&&timer.BhopAttempt.Reason!="new_start_required",$"{style}/{steam} {name} start rejects with reason");
@@ -118,7 +124,7 @@ try
             Check(timer.BhopRules==null&&!timer.BhopAttempt.Armed,name+" finish restore cannot revive old attempt");
 
             plugin.Start(player,timer);deniedIds.Add(timer.BhopRunId);change();plugin.Restart(player);
-            bool readable=player.PlayerPawn.Value is {IsValid:true}&&!pawn.ThrowOnPhysicsRead;
+            bool readable=!player.PlayerPawn.ThrowOnRead&&player.PlayerPawn.Value is {IsValid:true}&&!pawn.ThrowOnPhysicsRead&&!pawn.ThrowOnInterpolationRead;
             Check(readable?timer.BhopAttempt.Armed:!timer.BhopAttempt.Armed,name+" restart normalizes fixed fields or fails closed");
             restore();plugin.Finish(player,timer,114);Check(timer.BhopRules==null,name+" restart never finishes former attempt");
 

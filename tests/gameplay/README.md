@@ -18,14 +18,14 @@ arithmetic + serializer come directly from upstream git object deaf860, native
 practice/checkpoint/teleport observer and cleanup come from current actual code.
 Only native calls are stubbed. Byte equality, 24 simultaneous >300s recordings,
 bounded two-hour limit, disk failure/stall, queue references, actual cleanup,
-pending SQLite protection, physics change/restore recorder abort, dirty revision/tier/moderation races, preferences,
+pending SQLite protection, physics/handle/interpolation read failure and restore recorder abort, dirty revision/tier/moderation races, preferences,
 anti-farm and real projection DTOs are exercised. Local files are under OS temp.
 Reviewer regressions consume a map teleport permit after one discontinuity in
 the same/next tick and hold catalog cleanup across MySQL commit → local ACK.
 The timing/RAM print is a managed/local-storage observation, not a server SLO.
 
 Run B1 records (with BHOP_TEST_GRANTS=1), then ruleset harness after B2. Preserve
-their accepted coverage: 90 storage and 3242 ruleset/dispatch/pawn checks. The ruleset
+their accepted coverage: 90 storage and 3668 ruleset/dispatch/pawn checks. The ruleset
 harness's Start wrapper now runs the extracted actual safe restart for each fresh
 B1 attempt; B2 practice transitions are separately tested using actual gate code.
 

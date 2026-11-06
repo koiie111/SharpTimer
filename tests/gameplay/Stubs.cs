@@ -28,10 +28,14 @@ namespace CounterStrikeSharp.API.Core {
     public sealed class CCSPlayerController {
         public bool IsValid=true;public int Slot=1;public ulong SteamID=76561198010000111;public bool IsBot;public PawnHandle PlayerPawn=new();
     }
-    public sealed class PawnHandle {public Pawn? Value=new();}
+    public sealed class PawnHandle {
+        Pawn? pawn=new();public bool ThrowOnRead;
+        public Pawn? Value {get=>ThrowOnRead?throw new InvalidOperationException("unknown pawn handle"):pawn;set=>pawn=value;}
+    }
     public enum MoveType_t {MOVETYPE_NONE=0,MOVETYPE_WALK=2,MOVETYPE_NOCLIP=7,MOVETYPE_LADDER=9}
     public sealed class Pawn {
-        public bool IsValid=true;public byte InterpolationFrame;
+        public bool IsValid=true,ThrowOnInterpolationRead;byte interpolationFrame;
+        public byte InterpolationFrame {get=>ThrowOnInterpolationRead?throw new InvalidOperationException("unknown interpolation witness"):interpolationFrame;set=>interpolationFrame=value;}
         public MoveType_t MoveType=MoveType_t.MOVETYPE_WALK,ActualMoveType=MoveType_t.MOVETYPE_WALK;
         public float GravityScale=1,ActualGravityScale=1,TimeScale=1,VelocityModifier=1,Friction=1;
         public bool GravityDisabled,GravityActuallyDisabled;public Collision Collision=new();

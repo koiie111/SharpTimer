@@ -16,7 +16,7 @@ dotnet run --project tests/ruleset/Ruleset.csproj -c Release --no-restore
 The harness checks the disposable marker before writes. It briefly changes
 synthetic course 9001's pins to match the fake native sources, restoring its
 `test-9001` identity and hashes in finally. It never changes the real B0 registry.
-All temporary files/outbox are under the OS temp directory. Expected: 3242 checks (49 B1 plus linked B2 physics/restore regressions).
+All temporary files/outbox are under the OS temp directory. Expected: 3668 checks (49 B1 plus linked B2 physics/restore regressions).
 Run `tests/records` first for the 90 storage regressions (including grants).
 
 ## Gate contract
@@ -67,11 +67,11 @@ latency and SLO/load. The real map remains ranked=false, revision=null.
 Actual BhopStart/BhopFinish and extracted BhopObservePlayer/BhopRestart are linked
 in one plugin instance; only native pawn properties/calls are stubs. For 0/2/9
 and two player identities, mutate each move-type field (including unknown enum),
-each fixed multiplier (zero, .5, 1.5, NaN, Infinity), both disabled-gravity flags,
-missing/invalid pawn and a throwing native physics read. Check start, tick,
+each fixed multiplier (zero, .5, 1.5, NaN, positive/negative Infinity), both disabled-gravity flags,
+missing/invalid pawn and throwing native physics, pawn-handle and interpolation reads. Check start, tick,
 finish without a tick, restore before finish, raw new start without restart,
 restart normalization and a writer changing physics during restart teleport.
-All rejected IDs must have zero journal rows. Clean restart + fresh start and
+All rejected IDs must have zero journal rows. Both restart teleports must zero impulse. Clean restart + fresh start and
 all WALK/LADDER field pairs commit exactly once. Rejection reasons survive
 restore/finish. No role API participates; actual role equality remains live.
 The fake process enables acceptance solely for synthetic fixture pins; the real
