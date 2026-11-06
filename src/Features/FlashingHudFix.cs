@@ -24,6 +24,10 @@ namespace SharpTimer
 
         private void UpdateGameRestartFlag()
         {
+            // BHOP uses Panorama. The legacy HTML-HUD workaround forces a
+            // restart even when RestartRoundTime is zero, trapping game rules
+            // in warmup/freeze and preventing player movement.
+            if (BhopRecordsEnabled) return;
             if (_gameRules == null)
             {
                 var gameRulesProxy = Utilities.FindAllEntitiesByDesignerName<CCSGameRulesProxy>("cs_gamerules").FirstOrDefault();

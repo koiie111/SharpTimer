@@ -223,8 +223,19 @@ namespace SharpTimer
                 pawn.Collision.CollisionAttribute.CollisionGroup = (byte)CollisionGroup.COLLISION_GROUP_DISSOLVING;
                 pawn.Collision.CollisionGroup = (byte)CollisionGroup.COLLISION_GROUP_DISSOLVING;
 
-                Utilities.SetStateChanged(player, "CCollisionProperty", "m_CollisionGroup");
-                Utilities.SetStateChanged(player, "CCollisionProperty", "m_collisionAttribute");
+                // CCollisionProperty is an embedded component of the pawn, not
+                // the controller. Its chain offset is relative to that component.
+                var collision = pawn.Collision;
+                int chain = Schema.GetSchemaOffset("CCollisionProperty", "__m_pChainEntity");
+                foreach (var field in new[] { "m_CollisionGroup", "m_collisionAttribute" })
+                {
+                    if (!Schema.IsSchemaFieldNetworked("CCollisionProperty", field)) continue;
+                    uint offset = (uint)Schema.GetSchemaOffset("CCollisionProperty", field);
+                    if (chain != 0)
+                        NativeAPI.SchemaNetworkStateChanged(collision.Handle + chain, offset, 0xFFFFFFFF, 0xFFFFFFFF);
+                    else
+                        NativeAPI.SchemaSetStateChanged(pawn.Handle, (uint)(collision.Handle.ToInt64() - pawn.Handle.ToInt64()) + offset, 0xFFFFFFFF, 0xFFFFFFFF);
+                }
 
                 Utils.LogDebug($"Removed Collison for {player.PlayerName}");
             }
