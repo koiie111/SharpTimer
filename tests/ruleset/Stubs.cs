@@ -45,7 +45,8 @@ namespace SharpTimer
         global::SharpTimer.Bhop.ReplayFiles? bhopReplayFiles;
         readonly Dictionary<int,Guid> bhopReplayIds=new();
         void InitializeBhopReplayFiles(){bhopReplayFiles=new(Path.Combine(Path.GetTempPath(),"bhop-ruleset-replays-"+Guid.NewGuid()));}
-        void InitializeBhopGameplay(){}
+        bool bhopGameplayReady;
+        void InitializeBhopGameplay(){bhopGameplayReady=true;}
         void BhopObservePlayer(CCSPlayerController p){}
         void BhopPractice(CCSPlayerController p,string reason){playerTimers[p.Slot].BhopAttempt.Practice(reason);}
         void BhopFinishReplay(int slot){}

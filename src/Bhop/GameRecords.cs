@@ -32,8 +32,8 @@ public partial class SharpTimer
         Channel.CreateBounded<(BhopRunCompletedV1,ContentSeal?,string)>(new BoundedChannelOptions(256)
         {SingleReader=true,FullMode=BoundedChannelFullMode.Wait});
     int bhopVerifying;
-    string BhopStorageHealth=>bhopReplayFiles==null?"replay_storage_unconfigured":!bhopReplayFiles.Healthy?"replay_storage_error":bhopOutbox?.Health??"storage_unconfigured";
-    bool BhopCanStart => bhopReplayFiles?.Healthy==true && bhopOutbox?.CanStart==true && Volatile.Read(ref bhopVerifying)+(bhopOutbox?.PendingLocal??0)<224;
+    string BhopStorageHealth=>bhopReplayFiles==null?"replay_storage_unconfigured":!bhopReplayFiles.Healthy?"replay_storage_error":!bhopGameplayReady?"gameplay_store_unavailable":bhopOutbox?.Health??"storage_unconfigured";
+    bool BhopCanStart => bhopGameplayReady && bhopReplayFiles?.Healthy==true && bhopOutbox?.CanStart==true && Volatile.Read(ref bhopVerifying)+(bhopOutbox?.PendingLocal??0)<224;
     bool BhopRankedAccepted => Environment.GetEnvironmentVariable("BHOP_RANKED_ACCEPTED")=="true";
     void InitializeBhop()
     {

@@ -10,6 +10,7 @@ namespace SharpTimer;
 
 public partial class SharpTimer
 {
+    volatile bool bhopGameplayReady;
     // InterpolationFrame observes native interpolation discontinuities, including those performed by other plugins.
     readonly Dictionary<int,(int Tick,int MapPermit)> bhopTeleports=new();
     void BhopPractice(CCSPlayerController p,string reason)
@@ -121,8 +122,9 @@ public partial class SharpTimer
                     }
                     long now=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
                     if(now-lastCleanup>=60000){await BhopCleanup(true);lastCleanup=now;}
+                    bhopGameplayReady=true;
                 }
-            }catch(OperationCanceledException){break;}catch {bhopMain.Enqueue(()=>Utils.LogError("BHOP points/replay worker unavailable; points pending"));}
+            }catch(OperationCanceledException){break;}catch {bhopGameplayReady=false;bhopMain.Enqueue(()=>Utils.LogError("BHOP points/replay worker unavailable; points pending, ranked closed"));}
             try{await Task.Delay(5000,bhopStop.Token);}catch(OperationCanceledException){break;}
         }
     }
