@@ -34,7 +34,7 @@ public partial class SharpTimer
             }catch{}
             bhopMain.Enqueue(()=>{
                 if(!BhopHudValid(viewer)||s.Finish!=run.RunId||HudNow>=s.FinishUntil)return;
-                s.FinishPlaces=$"all #{all?.Self?.Place.ToString()??"—"} · 7d #{week?.Self?.Place.ToString()??"—"}";
+                s.FinishPlaces=$"Общее #{all?.Self?.Place.ToString()??"—"} · 7 дней #{week?.Self?.Place.ToString()??"—"}";
                 // Commit is independent of display availability; never extend the six-second lease.
             });
         });

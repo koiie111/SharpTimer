@@ -124,7 +124,7 @@ public partial class SharpTimer
             {
                 if(owner.Generation==bhopGeneration&&connectedPlayers.TryGetValue(owner.Slot,out var p)&&p.IsValid&&p.SteamID==owner.Steam&&
                     playerTimers.TryGetValue(owner.Slot,out var t)&&ReferenceEquals(t,owner.Timer))
-                    Utils.PrintToChat(p,$"BHOP: {item.Item2} ({item.Item1})");
+                    Utils.PrintToChat(p,$"BHOP: {PlayerText.Delivery(item.Item2)}");
                 if(item.Item2 is not ("queued" or "delivery_pending"))
                 {
                     // A commit callback may still be behind this pump's 32-action budget.
@@ -145,7 +145,7 @@ public partial class SharpTimer
         if(pawnValid&&timer.BhopAttempt.Armed&&BhopProfile.IsStyleAllowed(timer.currentStyle)&&bonus==0&&!timer.IsTimerBlocked&&!timer.IsNoclip&&BhopRankedAccepted&&a is {Allowed:true}&&a.MapName==Server.MapName&&
             now-bhopAdmissionFetched<=15000&&BhopCanStart&&
             bhopRulesReason=="verified"&&bhopLoadedRules!=null)timer.BhopRules=new(a,bhopLoadedRules);
-        else Utils.PrintToChat(player,$"BHOP: training — no record ({bhopRulesReason}; {BhopStorageHealth}; ranked approval required)");
+        else Utils.PrintToChat(player,"BHOP: тренировка — без рекорда. Зачёт сейчас недоступен");
         timer.BhopAttempt.Start(timer.BhopRules!=null);
         BhopRecordStart(player);
     }
@@ -159,13 +159,13 @@ public partial class SharpTimer
         {
             if(timer.BhopAttempt.Armed)BhopPractice(player,"invalid_finish");
             timer.BhopRules=null;timer.IsTimerRunning=false;timer.IsRecordingReplay=false;
-            Utils.PrintToChat(player,"BHOP: training finish — no record");return;
+            Utils.PrintToChat(player,"BHOP: тренировочный финиш — без записи рекорда");return;
         }
         if(!int.TryParse(Environment.GetEnvironmentVariable("BHOP_SERVER_ID"),out var server)||server<=0)
         {
             BhopPractice(player,"invalid_finish");
             timer.BhopRules=null;timer.IsTimerRunning=false;timer.IsRecordingReplay=false;
-            Utils.PrintToChat(player,"BHOP: storage_error:server_id");return;
+            Utils.PrintToChat(player,"BHOP: запись результата недоступна — сервер ещё настраивается");return;
         }
         BhopFinishReplay(player.Slot);
         var replayId=bhopReplayIds.GetValueOrDefault(player.Slot);
@@ -179,7 +179,7 @@ public partial class SharpTimer
         BhopHudFinished(player,run);
         var seal=bhopLoadedContent;
         if(bhopFinishPlayers.Count<256)bhopFinishPlayers[run.RunId]=(player.Slot,player.SteamID,timer,bhopGeneration,currentMapTier??1);
-        Utils.PrintToChat(player,"BHOP: pending_content_check");
+        Utils.PrintToChat(player,"BHOP: проверяем результат…");
         // One bounded, single-reader file worker; value-only finish survives
         // disconnect/map change. No native reads or player access in the worker.
         Interlocked.Increment(ref bhopVerifying);
@@ -222,11 +222,11 @@ public partial class SharpTimer
                 if(bhopReading.TryGetValue(slot,out var pendingRequest)&&pendingRequest==requestId)bhopReading.Remove(slot);
                 if(gen!=bhopGeneration||!connectedPlayers.TryGetValue(slot,out var p)||!p.IsValid||p.SteamID!=steam||
                     !playerTimers.TryGetValue(slot,out var current)||!ReferenceEquals(current,timer)||current.currentStyle!=style)return;
-                if(page==null){Utils.PrintToChat(p,"BHOP: leaderboard unavailable / pending");return;}
-                Utils.PrintToChat(p,$"BHOP {period} ({map}, style {style}){(page.Stale?" — stale":"")}; as_of={page.Query.AsOfUtcMs}");
+                if(page==null){Utils.PrintToChat(p,"BHOP: рекорды временно недоступны — повторите запрос позже");return;}
+                Utils.PrintToChat(p,$"BHOP: {(period=="all"?"за всё время":"за 7 дней")} · {map} · {PlayerText.Style(style)}{(page.Stale?" — данные устарели":"")}");
                 foreach(var r in page.Rows)Utils.PrintToChat(p,$"#{r.Place} {r.PlayerName} — {r.FormattedTime}");
-                Utils.PrintToChat(p,$"Total: {page.Total}; self: {page.Self?.Place.ToString()??"—"}; PB: {page.Self?.FormattedTime??"—"}");
-                if(points!=null)Utils.PrintToChat(p,$"BHOP очки: {points.Points}; updated_at={points.UpdatedAtUtcMs}; {(points.Pending?"ожидает пересчёта":"актуальны")}");
+                Utils.PrintToChat(p,$"Игроков: {page.Total}; ваше место: {page.Self?.Place.ToString()??"—"}; личный рекорд: {page.Self?.FormattedTime??"—"}");
+                if(points!=null)Utils.PrintToChat(p,$"BHOP-очки: {points.Points}; {(points.Pending?"ожидают пересчёта":"актуальны")}");
             });
         });
     }

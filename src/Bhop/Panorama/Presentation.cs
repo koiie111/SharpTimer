@@ -33,7 +33,7 @@ public sealed class Presentation(Viewer viewer)
     }
     public void Start(){Finish=Guid.Empty;FinishUntil=0;}
     public void Finished(Guid run,double now,string time,string delta)
-    {Finish=run;FinishUntil=now+6;FinishTime=time;FinishDelta=delta;FinishPlaces="all: — · 7d: — (pending)";FinishStorage="pending_local";}
+    {Finish=run;FinishUntil=now+6;FinishTime=time;FinishDelta=delta;FinishPlaces="Общее: — · За 7 дней: — (ожидание)";FinishStorage="pending_local";}
     public bool UpdateFinish(Guid run,string state){if(Finish!=run)return false;FinishStorage=state;return true;}
     public static string Text(string value,int max=128) => new(value.Where(c=>!char.IsControl(c)&&c!='<'&&c!='>').Take(max).ToArray());
 }

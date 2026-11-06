@@ -1,67 +1,67 @@
 {
   "Unranked": {
-    "title": "[Unranked]",
+    "title": "[Без звания]",
     "color": "{default}",
-    "icon": "https://raw.githubusercontent.com/Letaryat/poor-SharpTimer/main/remote_data/rank_icons/unranked.png"
+    "icon": "s2r://materials/bhop/ranks/unranked.vtex"
   },
   "Rank1": {
-    "title": "[Bronze]",
+    "title": "[Бронза]",
     "percent": 100,
     "color": "{lightyellow}",
-    "icon": "https://raw.githubusercontent.com/Letaryat/poor-SharpTimer/dev/remote_data/rank_icons/bronze.png"
+    "icon": "s2r://materials/bhop/ranks/bronze.vtex"
   },
   "Rank2": {
-    "title": "[Silver]",
+    "title": "[Серебро]",
     "percent": 85,
     "color": "{silver}",
-    "icon": "https://raw.githubusercontent.com/Letaryat/poor-SharpTimer/main/remote_data/rank_icons/silver3.png"
+    "icon": "s2r://materials/bhop/ranks/silver.vtex"
   },
   "Rank3": {
-    "title": "[Gold]",
+    "title": "[Золото]",
     "percent": 70,
     "color": "{yellow}",
-    "icon": "https://raw.githubusercontent.com/Letaryat/poor-SharpTimer/main/remote_data/rank_icons/gold3.png"
+    "icon": "s2r://materials/bhop/ranks/gold.vtex"
   },
   "Rank4": {
-    "title": "[Platinum]",
+    "title": "[Платина]",
     "percent": 55,
     "color": "{lightblue}",
-    "icon": "https://raw.githubusercontent.com/Letaryat/poor-SharpTimer/main/remote_data/rank_icons/plat3.png"
+    "icon": "s2r://materials/bhop/ranks/platinum.vtex"
   },
   "Rank5": {
-    "title": "[Diamond]",
+    "title": "[Алмаз]",
     "percent": 40,
     "color": "{purple}",
-    "icon": "https://raw.githubusercontent.com/Letaryat/poor-SharpTimer/main/remote_data/rank_icons/dia3.png"
+    "icon": "s2r://materials/bhop/ranks/diamond.vtex"
   },
   "Rank6": {
-    "title": "[Master]",
+    "title": "[Мастер]",
     "percent": 25,
     "color": "{lime}",
-    "icon": "https://raw.githubusercontent.com/Letaryat/poor-SharpTimer/main/remote_data/rank_icons/master3.png"
+    "icon": "s2r://materials/bhop/ranks/master.vtex"
   },
   "Rank7": {
-    "title": "[Legend]",
+    "title": "[Легенда]",
     "percent": 10,
     "color": "{orange}",
-    "icon": "https://raw.githubusercontent.com/Letaryat/poor-SharpTimer/main/remote_data/rank_icons/legend3.png"
+    "icon": "s2r://materials/bhop/ranks/legend.vtex"
   },
   "Rank8": {
-    "title": "[Royalty]",
+    "title": "[Элита]",
     "percent": 3,
     "color": "{lightred}",
-    "icon": "https://raw.githubusercontent.com/Letaryat/poor-SharpTimer/main/remote_data/rank_icons/royal3.png"
+    "icon": "s2r://materials/bhop/ranks/royalty.vtex"
   },
   "Rank9": {
-    "title": "[God]",
+    "title": "[Божество]",
     "percent": 1,
     "color": "{darkred}",
-    "icon": "https://raw.githubusercontent.com/Letaryat/poor-SharpTimer/main/remote_data/rank_icons/god.gif"
+    "icon": "s2r://materials/bhop/ranks/god.vtex"
   },
   "Rank10": {
-    "title": "[#1]",
+    "title": "[Чемпион]",
     "placement": 1,
     "color": "{darkred}",
-    "icon": "https://raw.githubusercontent.com/Letaryat/poor-SharpTimer/main/remote_data/rank_icons/god.gif"
+    "icon": "s2r://materials/bhop/ranks/champion.vtex"
   }
 }

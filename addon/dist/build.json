@@ -2,6 +2,83 @@
   "compiler_sha256": "8df3ddc8825c6cee980d1c25f2ab9a386e9183ab6ab6ba2c96fe2c59872400f8",
   "files": [
     {
+      "source": "materials/bhop/ranks/bronze.vtex",
+      "source_sha256": "6005964f9f244c9554841ac620e4b532ef976c13f1510e6fe7716be5401956e7",
+      "compiled": "materials/bhop/ranks/bronze.vtex_c",
+      "sha256": "bd6c88573b49ea683a5be1f74952a99c42ac642a3f899f479c3de32da75821a3",
+      "bytes": 394100
+    },
+    {
+      "source": "materials/bhop/ranks/champion.vtex",
+      "source_sha256": "7d97083dac83b4d8823be333b55df7c950fe769ac39efb38afe58a1b705ab6fa",
+      "compiled": "materials/bhop/ranks/champion.vtex_c",
+      "sha256": "afb412d0e4551512845449969a5d3d441375458af90428a5099d56e272d40a59",
+      "bytes": 394084
+    },
+    {
+      "source": "materials/bhop/ranks/diamond.vtex",
+      "source_sha256": "2d3d9d54ac9d88cf1975b6e83f933db5bf743537510b86b3570cdc1191b55210",
+      "compiled": "materials/bhop/ranks/diamond.vtex_c",
+      "sha256": "25079c6167352c4449e62f22274ae0c9b6335e398849efad4a1fcd8737401cc2",
+      "bytes": 394100
+    },
+    {
+      "source": "materials/bhop/ranks/god.vtex",
+      "source_sha256": "5d8cfb19b32eebedfd72dd75e166bf77488d6bf7ac46ee44ab084af6e99480aa",
+      "compiled": "materials/bhop/ranks/god.vtex_c",
+      "sha256": "8185b9299b9f366613c24a9de416cc0695842d999d358d69f08063b5a03628d2",
+      "bytes": 394084
+    },
+    {
+      "source": "materials/bhop/ranks/gold.vtex",
+      "source_sha256": "bb90fe57ce38eea63044c01dd5fe988b19a15efce9f9899812bff66e2a34b744",
+      "compiled": "materials/bhop/ranks/gold.vtex_c",
+      "sha256": "07a914f0458657cf4f10d548029562efa701585a8389960b784b728e36debcdc",
+      "bytes": 394084
+    },
+    {
+      "source": "materials/bhop/ranks/legend.vtex",
+      "source_sha256": "d3db0c1ff00d82ab0c359a00c9bdd49143806ad067054be0d294985cd48e00b9",
+      "compiled": "materials/bhop/ranks/legend.vtex_c",
+      "sha256": "3b05aed9d9f1903767fa52e4b248e60c591ffc066e8c581bbdb60d26c107329c",
+      "bytes": 394100
+    },
+    {
+      "source": "materials/bhop/ranks/master.vtex",
+      "source_sha256": "5edf930d09f8702481e6dec90c0c4aabc46454272cd285ce9c058651184e8639",
+      "compiled": "materials/bhop/ranks/master.vtex_c",
+      "sha256": "b7e76c3378596081710452ed246a84f27df57e963187bd8d31e6714a0b6f041c",
+      "bytes": 394084
+    },
+    {
+      "source": "materials/bhop/ranks/platinum.vtex",
+      "source_sha256": "20751d1b73ce6a2db6fb00b8c5fd3936607d4e547d63995b68868f79d0ea4618",
+      "compiled": "materials/bhop/ranks/platinum.vtex_c",
+      "sha256": "94a5a3d5f161e6e6864534c7266434e7505f63c5f57059c8de5780f38e93519a",
+      "bytes": 394100
+    },
+    {
+      "source": "materials/bhop/ranks/royalty.vtex",
+      "source_sha256": "c2120ace3b6962d1a24711c63b87c482e0a848a226cdb3cc87ada9d659eefecd",
+      "compiled": "materials/bhop/ranks/royalty.vtex_c",
+      "sha256": "443a7beef821ec577e35a7bdddeb67cc7c9b014f2e85a117d7462f525213218f",
+      "bytes": 394084
+    },
+    {
+      "source": "materials/bhop/ranks/silver.vtex",
+      "source_sha256": "eeeba4415b7938a76977934719962380c7e03c1d3c67c489001d4ecec2edd165",
+      "compiled": "materials/bhop/ranks/silver.vtex_c",
+      "sha256": "9fe714e439aff811b7d40295fe2df43b297bd45eff25f44899ebdc27fd40e529",
+      "bytes": 394100
+    },
+    {
+      "source": "materials/bhop/ranks/unranked.vtex",
+      "source_sha256": "0c9070d4526fabc5728dfcf773d3d12f066f965f1b95977b59cc3be1f44f01be",
+      "compiled": "materials/bhop/ranks/unranked.vtex_c",
+      "sha256": "5c1f763f18ad55f37b0016f43b7e3a1b7a4a130f2659e6aacb1a7bc2eb9291a0",
+      "bytes": 394100
+    },
+    {
       "source": "panorama/layout/custom_game/bhop_hud.xml",
       "source_sha256": "c522e8718a5bf163c02ac5434856d3b7a7a9008b33959d351fe28a5a5cf13175",
       "compiled": "panorama/layout/custom_game/bhop_hud.vxml_c",
@@ -10,10 +87,10 @@
     },
     {
       "source": "panorama/layout/custom_game/bhop_menu.xml",
-      "source_sha256": "25cc3b7a3d27e89c62d1bf11a524c516ce27f6fe65f5d185b088bf667a193869",
+      "source_sha256": "94daa74dce5c3928e314e26e28463a4866382e8fcc03ddcd3f477444a0d343b0",
       "compiled": "panorama/layout/custom_game/bhop_menu.vxml_c",
-      "sha256": "454aeb8b86ba60ac641a80d52c2d2e374658ccc6a89d1ca879f096446dca3dba",
-      "bytes": 3567
+      "sha256": "18da1d7f66ad0a2bb36922fe5563b82c675cc3949f13ccd4f4ac0b8bb2502189",
+      "bytes": 3669
     },
     {
       "source": "panorama/layout/custom_game/bhop_probe.xml",
@@ -31,18 +108,31 @@
     },
     {
       "source": "panorama/styles/custom_game/bhop_ui.css",
-      "source_sha256": "e7f6ead318b2cf006eb28ee2cbba2e2ff2eed8a0d5869975bc5cf968ce07b4ee",
+      "source_sha256": "2bb51f1781ccd6082adc687e7346bae1634359b60e141099aab22ae67ac00bef",
       "compiled": "panorama/styles/custom_game/bhop_ui.vcss_c",
-      "sha256": "c1ed4f5e4430169a41ebbe1d13806b95257532ba2a5f8dbe8201b83f247cc682",
-      "bytes": 5690
+      "sha256": "8d9207267c1103e1e618f5b87b1d4bf5596505eb52b4385f5cc9beafd839f8b1",
+      "bytes": 7643
     }
   ],
-  "vpk_sha256": "33c82960bfa98cc62c91eab0fcad5adc214cdedbbc980931ce8e81da94af97f7",
-  "vpk_bytes": 14319,
+  "vpk_sha256": "15f98483fd5e2b39e7857381ec754ff4a1389a2cbe92f42e8f20c4a93f4032a7",
+  "vpk_bytes": 4351702,
   "build": true,
   "server_load": false,
   "client_mount": false,
   "visibility": false,
   "click": false,
-  "lifecycle_live": false
+  "lifecycle_live": false,
+  "image_inputs": {
+    "materials/bhop/ranks/bronze.png": "56bc30279a65c2951ffc1743cfdbcad8737013a7651c507db4015e265a421d75",
+    "materials/bhop/ranks/champion.png": "2176e0c3ec0bb3c70a52c87b0ee0cd3f6d3d677edff561ccc81f45284a900eb0",
+    "materials/bhop/ranks/diamond.png": "a3b2947c33b7ca2356d7c92ae3676dde37188217fb3efe1ecf17b04e3c040bfe",
+    "materials/bhop/ranks/god.png": "3d62296f6f2b4fff62ddca1b5b028b44fa2b37b6455921d76bb1f5d972abe089",
+    "materials/bhop/ranks/gold.png": "622cccc2787c454e1fbb5726b1043342200f6f1fd9756b00e4cc07ae3b766a66",
+    "materials/bhop/ranks/legend.png": "05f10c168e1e6d94d8adee9c59d92acee9912befe27d9e82f87bacca4f76761c",
+    "materials/bhop/ranks/master.png": "d90693dc3505b5e5c906971a1847a1e900469e034a065c90f26230d8d3f53370",
+    "materials/bhop/ranks/platinum.png": "993b527c32eea4e9ca397aa98d2f1db692a1bb90947067fd9f4641314abae92e",
+    "materials/bhop/ranks/royalty.png": "d7a8c56643711d103de6c7c3060cbd57886e5386bf247ce9ee953c29f52b470a",
+    "materials/bhop/ranks/silver.png": "c6edf783c12f07bdaa360d665ce231bb1f5b0c48b194dd6277493e9f1272fc00",
+    "materials/bhop/ranks/unranked.png": "d99b6f181aac65850a58ce389225d9ac8040b20fe63264cda56091bf6bd9a987"
+  }
 }

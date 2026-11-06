@@ -96,7 +96,7 @@ for(int i=0;i<30;i++){await Task.Delay(2);Flush();if(s.FinishDelta!="PB уточ
 Check(queriedAsOf==dto.FinishedAtUtcMs-1&&s.FinishDelta=="−00:01.000","actual finish uses historical PB and raw duration delta");
 var lease=s.FinishUntil;Call(plugin,"BhopHudCommitted",a,dto);
 for(int i=0;i<30;i++){await Task.Delay(2);Flush();if(s.FinishPlaces.Contains("#12"))break;}
-Check(s.FinishStorage=="committed"&&s.FinishPlaces=="all #12 · 7d #3"&&s.FinishUntil==lease,"actual commit shows two places without extending toast");
+Check(s.FinishStorage=="committed"&&s.FinishPlaces=="Общее #12 · 7 дней #3"&&s.FinishUntil==lease,"actual commit shows two places without extending toast");
 s.Start();Call(plugin,"BhopHudCommitted",a,dto);Check(s.Finish==Guid.Empty,"late actual commit cannot rearm old finish");
 // Optional visual fixtures come from actual presenter writes, including active classes.
 if(args.Length==2&&args[0]=="--preview-states"){

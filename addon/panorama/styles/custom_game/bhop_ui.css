@@ -35,3 +35,17 @@ Label { color: #ecf4ff; font-family: Stratum2; font-size: 18px; white-space: nor
 .size-small { ui-scale: 80%; }
 .size-normal { ui-scale: 100%; }
 .size-large { ui-scale: 120%; }
+.RankCard { flow-children: right; height: 76px; width: 100%; }
+.RankIcon { width: 64px; height: 64px; background-size: contains; }
+.RankTitle { vertical-align: center; margin-left: 12px; }
+.rank-unranked { background-image: url("s2r://materials/bhop/ranks/unranked.vtex"); }
+.rank-bronze { background-image: url("s2r://materials/bhop/ranks/bronze.vtex"); }
+.rank-silver { background-image: url("s2r://materials/bhop/ranks/silver.vtex"); }
+.rank-gold { background-image: url("s2r://materials/bhop/ranks/gold.vtex"); }
+.rank-platinum { background-image: url("s2r://materials/bhop/ranks/platinum.vtex"); }
+.rank-diamond { background-image: url("s2r://materials/bhop/ranks/diamond.vtex"); }
+.rank-master { background-image: url("s2r://materials/bhop/ranks/master.vtex"); }
+.rank-legend { background-image: url("s2r://materials/bhop/ranks/legend.vtex"); }
+.rank-royalty { background-image: url("s2r://materials/bhop/ranks/royalty.vtex"); }
+.rank-god { background-image: url("s2r://materials/bhop/ranks/god.vtex"); }
+.rank-champion { background-image: url("s2r://materials/bhop/ranks/champion.vtex"); }

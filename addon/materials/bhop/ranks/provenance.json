@@ -1,0 +1,19 @@
+{
+  "generator": "built-in image_gen",
+  "reference": "unranked.png",
+  "base_prompt": "Original compact esports BHOP badge, graphite angular shield, leaping hare, forward chevrons, no weapons/text/numbers, actual transparent background.",
+  "tier_prompt": "Preserve base design; bronze/silver/gold/platinum/diamond/master/legend/royalty/god/champion treatments. See rank keys and artwork for exact selection.",
+  "images": {
+    "unranked": "d99b6f181aac65850a58ce389225d9ac8040b20fe63264cda56091bf6bd9a987",
+    "bronze": "56bc30279a65c2951ffc1743cfdbcad8737013a7651c507db4015e265a421d75",
+    "silver": "c6edf783c12f07bdaa360d665ce231bb1f5b0c48b194dd6277493e9f1272fc00",
+    "gold": "622cccc2787c454e1fbb5726b1043342200f6f1fd9756b00e4cc07ae3b766a66",
+    "platinum": "993b527c32eea4e9ca397aa98d2f1db692a1bb90947067fd9f4641314abae92e",
+    "diamond": "a3b2947c33b7ca2356d7c92ae3676dde37188217fb3efe1ecf17b04e3c040bfe",
+    "master": "d90693dc3505b5e5c906971a1847a1e900469e034a065c90f26230d8d3f53370",
+    "legend": "05f10c168e1e6d94d8adee9c59d92acee9912befe27d9e82f87bacca4f76761c",
+    "royalty": "d7a8c56643711d103de6c7c3060cbd57886e5386bf247ce9ee953c29f52b470a",
+    "god": "3d62296f6f2b4fff62ddca1b5b028b44fa2b37b6455921d76bb1f5d972abe089",
+    "champion": "2176e0c3ec0bb3c70a52c87b0ee0cd3f6d3d677edff561ccc81f45284a900eb0"
+  }
+}

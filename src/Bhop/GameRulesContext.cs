@@ -103,7 +103,7 @@ public partial class SharpTimer
                 rules.Admission.CourseRevisionId == bhopAdmission?.CourseRevisionId)) continue;
             pair.Value.BhopRules = null; // latched: restoring a cvar never restores this attempt
             if (connectedPlayers.TryGetValue(pair.Key, out var p) && p.IsValid)
-                Utils.PrintToChat(p, $"BHOP: training — rules changed ({reason ?? "context_changed"})");
+                Utils.PrintToChat(p, "BHOP: условия карты изменились — попытка переведена в тренировку");
         }
     }
 }

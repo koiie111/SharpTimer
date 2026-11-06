@@ -3,3 +3,6 @@
 /addon/contract.json text eol=lf
 /src/Bhop/Panorama/HudContract.cs text eol=lf
 /addon/dist/*.vpk binary
+/addon/materials/**/*.vtex text eol=lf
+/addon/materials/**/*.json text eol=lf
+/addon/materials/**/*.png binary

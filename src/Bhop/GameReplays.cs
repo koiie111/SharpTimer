@@ -49,12 +49,12 @@ public partial class SharpTimer
             if(!playerTimers.TryGetValue(p.Slot,out var t)||t.BhopRules==null||t.inStartzone||bhopReplayFiles==null)return;
             var id=Guid.NewGuid();bhopReplayIds[p.Slot]=id;
             try {r=bhopReplayFiles.Begin(t.BhopRunId,id,t.BhopRules.Admission.CourseRevisionId,t.currentStyle);bhopRecordings[p.Slot]=r;}
-            catch {bhopRecordingUnavailable.Add(p.Slot);Utils.PrintToChat(p,"BHOP: реплей недоступен (recorder capacity)");bhopReplayFiles.Fail();return;}
+            catch {bhopRecordingUnavailable.Add(p.Slot);Utils.PrintToChat(p,"BHOP: запись реплея недоступна — достигнут лимит записей");bhopReplayFiles.Fail();return;}
         }
         var pawn=p.PlayerPawn.Value!;var pos=pawn.AbsOrigin!;var ang=pawn.EyeAngles;var speed=pawn.AbsVelocity;
         r.Add(new(pos.X,pos.Y,pos.Z,ang.X,ang.Y,ang.Z,speed.X,speed.Y,speed.Z,(int)p.Buttons,(int)pawn.Flags,(int)pawn.MoveType));
         if(r.Error!=null) {
-            bhopRecordingUnavailable.Add(p.Slot);bhopRecordings.Remove(p.Slot);Utils.PrintToChat(p,$"BHOP: реплей недоступен ({r.Error}); время продолжает измеряться");
+            bhopRecordingUnavailable.Add(p.Slot);bhopRecordings.Remove(p.Slot);Utils.PrintToChat(p,"BHOP: запись реплея недоступна; время продолжает измеряться");
         }
     }
     void BhopFinishReplay(int slot)
@@ -158,13 +158,13 @@ public partial class SharpTimer
                     if(state=="ready"&&selected!=null)BhopRelease(selected.ReplayId);
                     BhopRequestReplay(owner,slot,timer,latest.Selection,latest.Index);return;
                 }
-                if(state!="ready"||selected==null){if(owner!="default"&&connectedPlayers.TryGetValue(slot,out var unavailablePlayer))Utils.PrintToChat(unavailablePlayer,$"BHOP: реплей {state}");return;}
+                if(state!="ready"||selected==null){if(owner!="default"&&connectedPlayers.TryGetValue(slot,out var unavailablePlayer))Utils.PrintToChat(unavailablePlayer,$"BHOP: реплей — {PlayerText.Replay(state)}");return;}
                 var before=bhopReplayQueue.References.ToList();
                 try{bhopReplayQueue.Request(owner,selected);}catch{BhopRelease(selected.ReplayId);return;}
                 // One pending request per owner; preserve playing lease even for same replay ID.
                 BhopReleaseRemoved(before.Append(selected.ReplayId));
                 if(owner!="default"&&bhopReplayQueue.Playing is {Owner:"default"})BhopCancelPlayback();
-                if(owner!="default"&&connectedPlayers.TryGetValue(slot,out var q))Utils.PrintToChat(q,$"BHOP: реплей в очереди, run={selected.RunId}");
+                if(owner!="default"&&connectedPlayers.TryGetValue(slot,out var q))Utils.PrintToChat(q,"BHOP: заявка на реплей добавлена в очередь");
             });
         });
     }

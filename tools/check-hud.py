@@ -29,4 +29,5 @@ for v in report['files']:
  assert hashlib.sha256(files[v['compiled']]).hexdigest()==v['sha256']
  assert hashlib.sha256((r/'addon'/v['source']).read_bytes()).hexdigest()==v['source_sha256']
 assert not any(report[k] for k in ['server_load','client_mount','visibility','click','lifecycle_live'])
+for p,digest in report.get('image_inputs',{}).items():assert hashlib.sha256((r/'addon'/p).read_bytes()).hexdigest()==digest
 print('PASS reproducible generator, XML IDs/vars/classes/buttons/pool, exact compiled VPK CRC/hash/source associations; live flags remain false')

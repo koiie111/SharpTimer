@@ -1,0 +1,67 @@
+{
+  "Unranked": {
+    "title": "[Без звания]",
+    "color": "{default}",
+    "icon": "s2r://materials/bhop/ranks/unranked.vtex"
+  },
+  "Rank1": {
+    "title": "[Бронза]",
+    "percent": 100,
+    "color": "{lightyellow}",
+    "icon": "s2r://materials/bhop/ranks/bronze.vtex"
+  },
+  "Rank2": {
+    "title": "[Серебро]",
+    "percent": 85,
+    "color": "{silver}",
+    "icon": "s2r://materials/bhop/ranks/silver.vtex"
+  },
+  "Rank3": {
+    "title": "[Золото]",
+    "percent": 70,
+    "color": "{yellow}",
+    "icon": "s2r://materials/bhop/ranks/gold.vtex"
+  },
+  "Rank4": {
+    "title": "[Платина]",
+    "percent": 55,
+    "color": "{lightblue}",
+    "icon": "s2r://materials/bhop/ranks/platinum.vtex"
+  },
+  "Rank5": {
+    "title": "[Алмаз]",
+    "percent": 40,
+    "color": "{purple}",
+    "icon": "s2r://materials/bhop/ranks/diamond.vtex"
+  },
+  "Rank6": {
+    "title": "[Мастер]",
+    "percent": 25,
+    "color": "{lime}",
+    "icon": "s2r://materials/bhop/ranks/master.vtex"
+  },
+  "Rank7": {
+    "title": "[Легенда]",
+    "percent": 10,
+    "color": "{orange}",
+    "icon": "s2r://materials/bhop/ranks/legend.vtex"
+  },
+  "Rank8": {
+    "title": "[Элита]",
+    "percent": 3,
+    "color": "{lightred}",
+    "icon": "s2r://materials/bhop/ranks/royalty.vtex"
+  },
+  "Rank9": {
+    "title": "[Божество]",
+    "percent": 1,
+    "color": "{darkred}",
+    "icon": "s2r://materials/bhop/ranks/god.vtex"
+  },
+  "Rank10": {
+    "title": "[Чемпион]",
+    "placement": 1,
+    "color": "{darkred}",
+    "icon": "s2r://materials/bhop/ranks/champion.vtex"
+  }
+}

@@ -43,18 +43,21 @@ if __name__=='__main__':
  for p in (a.cs2/'game/core').glob('*.vpk'):shutil.copy2(p,core/p.name)
  (game/'gameinfo.gi').write_text('"GameInfo" { game "BHOP offline" FileSystem { SteamAppId 730 SearchPaths { Game bhop Game core Mod bhop } } }')
  shutil.copytree(ROOT/'addon/panorama',content/'panorama')
- sources=sorted(p for p in content.rglob('*') if p.suffix in ('.xml','.css'))
- expected={p.relative_to(content).as_posix().rsplit('.',1)[0]+('.vxml_c' if p.suffix=='.xml' else '.vcss_c') for p in sources}
+ shutil.copytree(ROOT/'addon/materials',content/'materials')
+ extensions={'.xml':'.vxml_c','.css':'.vcss_c','.vtex':'.vtex_c'}
+ sources=sorted(p for p in content.rglob('*') if p.suffix in extensions)
+ expected={p.relative_to(content).as_posix().rsplit('.',1)[0]+extensions[p.suffix] for p in sources}
  evidence=[]
  for p in sources:
-  out=game/(p.relative_to(content).as_posix().rsplit('.',1)[0]+('.vxml_c' if p.suffix=='.xml' else '.vcss_c'))
+  out=game/(p.relative_to(content).as_posix().rsplit('.',1)[0]+extensions[p.suffix])
   assert not out.exists()
   r=subprocess.run([str(compiler),'-i',str(p),'-game',str(game),'-f','-nop4'],stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
   (stage/(p.stem+'.log')).write_bytes(r.stdout)
   assert r.returncode==0 and out.is_file() and out.stat().st_size>0,(p,r.stdout.decode(errors='replace'))
   evidence.append({'source':p.relative_to(content).as_posix(),'source_sha256':sha(p),'compiled':out.relative_to(game).as_posix(),'sha256':sha(out),'bytes':out.stat().st_size})
- actual={p.relative_to(game).as_posix() for p in (game/'panorama').rglob('*') if p.is_file()};assert actual==expected,(actual,expected)
+ actual={p.relative_to(game).as_posix() for folder in ['panorama','materials'] for p in (game/folder).rglob('*') if p.is_file()};assert actual==expected,(actual,expected)
  files={name:(game/name).read_bytes() for name in expected};blob=pack(files);assert unpack(blob)==files
  outdir=ROOT/'addon/dist';outdir.mkdir(exist_ok=True);vpk=outdir/'cs2_4ill_bhop_test.vpk';vpk.write_bytes(blob)
  report={'compiler_sha256':sha(compiler),'files':evidence,'vpk_sha256':sha(vpk),'vpk_bytes':len(blob),'build':True,'server_load':False,'client_mount':False,'visibility':False,'click':False,'lifecycle_live':False}
+ report['image_inputs']={p.relative_to(content).as_posix():sha(p) for p in sorted(content.rglob('*.png'))}
  (outdir/'build.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report,indent=2))

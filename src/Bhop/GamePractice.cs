@@ -39,7 +39,7 @@ public partial class SharpTimer
         bool notify=playerTimers.TryGetValue(p.Slot,out var t)&&t.BhopAttempt.Reason!=reason;
         BhopPractice(p,reason);
         if(notify&&p.IsValid)
-            Utils.PrintToChat(p,$"BHOP: training — no record ({reason}); !r — новый старт");
+            Utils.PrintToChat(p,"BHOP: тренировка — без рекорда; !r — новый старт");
         return false;
     }
     bool BhopObservePlayer(CCSPlayerController p)

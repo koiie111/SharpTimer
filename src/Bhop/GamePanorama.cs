@@ -166,12 +166,12 @@ public partial class SharpTimer
             HudClass(s,"bhop_hud","Records","hidden",!t.BhopHudRecords);
             HudClass(s,"bhop_hud","Keys","hidden",t.HideKeys);
             HudClass(s,"bhop_hud","Root","training",shown?.BhopAttempt.Mode==AttemptMode.Practice);
-            HudVar(s,"bhop_hud","context",$"{Server.MapName} · {GetNamedStyle(style)} · {(subject==p?"Вы":subject==null?"Наблюдение / freecam":"Наблюдение: "+subject.PlayerName)}");
+            HudVar(s,"bhop_hud","context",$"{Server.MapName} · {GetNamedStyle(style)} · {(subject==p?"Вы":subject==null?"Свободное наблюдение":"Наблюдение: "+subject.PlayerName)}");
             long ticks=shown?.IsReplaying==true?playerReplays.GetValueOrDefault(target)?.CurrentPlaybackFrame??0:shown?.TimerTicks??0;
             HudVar(s,"bhop_hud","timer",subject==null?"—":BhopRunCompletedV1.Format((long)(ticks*Server.TickInterval*1000000000)));
             var pawn=subject?.PlayerPawn.Value;
             var velocity=pawn is {IsValid:true}?pawn.AbsVelocity:null;
-            HudVar(s,"bhop_hud","speed",$"{(velocity==null?0:Math.Sqrt(velocity.X*velocity.X+velocity.Y*velocity.Y)):0} u/s");
+            HudVar(s,"bhop_hud","speed",$"{(velocity==null?0:Math.Sqrt(velocity.X*velocity.X+velocity.Y*velocity.Y)):0} ед/с");
             string attempt=shown?.BhopAttempt.Mode switch {AttemptMode.Running=>"Попытка",AttemptMode.Finished=>"Финиш",AttemptMode.Stopped=>"Остановлено",_=>"На старте"};
             string storage=BhopStorageHealth switch {"ready"=>"","starting"=>" · подключение хранилища","queue_pressure"=>" · очередь заполнена","delivery_delayed"=>" · сохранение задержано",_=>" · хранилище недоступно"};
             HudVar(s,"bhop_hud","state",subject==null?"Наблюдение":shown?.BhopAttempt.Mode==AttemptMode.Practice?"Тренировка — без рекорда":shown?.IsReplaying==true?"Реплей":$"{attempt} · {(BhopStorage.RankedStartAllowed?"зачёт":"вне зачёта")}{storage}");
@@ -202,12 +202,16 @@ public partial class SharpTimer
             "practice"=>"Сохраните позицию и возвращайтесь к ней. Тренировка и полёт не дают рекордов; перезапуск начинает новую попытку.",
             "prefs"=>$"HUD: {(prefs.HideTimerHud?"скрыт":"виден")} · Скорость: {(prefs.BhopHudSpeed?"вкл":"выкл")} · Рекорды: {(prefs.BhopHudRecords?"вкл":"выкл")} · Клавиши: {(prefs.HideKeys?"выкл":"вкл")} · Скрыть игроков: {(prefs.HidePlayers?"вкл":"выкл")}",
             "replay"=>"Один бот на сервер. Выберите запись; повторный запрос заменит вашу заявку. Состояние заявки появится в чате.",
-            "progress"=>$"PB: {s.All?.Self?.FormattedTime??"—"} · all #{s.All?.Self?.Place.ToString()??"—"} · 7d #{s.Week?.Self?.Place.ToString()??"—"} · {s.Summary}",
+            "progress"=>$"Личный рекорд: {s.All?.Self?.FormattedTime??"—"} · Общее #{s.All?.Self?.Place.ToString()??"—"} · 7 дней #{s.Week?.Self?.Place.ToString()??"—"} · {s.Summary}",
             "records"=>"По одному лучшему результату игрока за выбранный период. Для просмотра записи откройте «Реплеи».",
             "style"=>"Выберите стиль для новой попытки. Auto — свободное движение; SW и HSW ограничивают направления.",
             _=>"Перезапуск возвращает на старт. Выберите стиль, откройте рекорды или потренируйте сложный участок."
         };
         HudVar(s,"bhop_menu","detail",detail);
+        int badge=RankBadge.Index(s.All?.Self?.Place,s.All?.Total??0);
+        HudClass(s,"bhop_menu","RankCard","hidden",s.All==null);
+        HudVar(s,"bhop_menu","rank_title",$"{RankBadge.Titles[badge]} · звание карты{(s.All?.Stale==true?" (архив)":"")}");
+        for(int i=0;i<RankBadge.Keys.Length;i++)HudClass(s,"bhop_menu","RankIcon","rank-"+RankBadge.Keys[i],i==badge);
         foreach(var tab in HudContract.Tabs){HudClass(s,"bhop_menu","section_"+tab,"hidden",s.Tab!=tab);HudClass(s,"bhop_menu","tab_"+tab,"chosen",s.Tab==tab);}
         foreach(var period in new[]{"all","7d"})HudClass(s,"bhop_menu",period,"chosen",s.Period==period);
         foreach(var (key,on) in new[]{("hidden",!prefs.HideTimerHud),("keys",!prefs.HideKeys),("players",prefs.HidePlayers),("speed",prefs.BhopHudSpeed),("records",prefs.BhopHudRecords),("small",prefs.BhopHudSize=="small"),("normal",prefs.BhopHudSize=="normal"),("large",prefs.BhopHudSize=="large")})
