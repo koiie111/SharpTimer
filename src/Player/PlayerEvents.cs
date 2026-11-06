@@ -30,13 +30,13 @@ namespace SharpTimer
                     return;
                 }
 
-                if (player.PlayerPawn == null)
+                if (player.PlayerPawn?.Value is not { IsValid: true } pawn)
                 {
                     Utils.LogError("PlayerPawn is null.");
                     return;
                 }
 
-                if (player.PlayerPawn.Value!.MovementServices == null)
+                if (pawn.MovementServices == null)
                 {
                     Utils.LogError("MovementServices is null.");
                     return;

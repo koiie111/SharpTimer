@@ -162,6 +162,12 @@ public partial class SharpTimer : BasePlugin
             RegisterListener<Listeners.OnPlayerTakeDamagePre>(OnPlayerTakeDamagePre);
 
         RegisterListener<Listeners.OnMapStart>(OnMapStartHandler);
+        RegisterListener<Listeners.OnEntitySpawned>(entity =>
+        {
+            // An OnMapStart cleanup is too late for logic_auto OnMapSpawn IO.
+            if (killServerCommands && entity.IsValid && entity.DesignerName == "point_servercommand")
+                entity.Remove();
+        });
         RegisterListener<Listeners.OnMapEnd>(OnMapEndHandler);
         RegisterListener<Listeners.OnClientDisconnect>(OnClientDisconnectHandler);
         RegisterListener<Listeners.OnTick>(PlayerOnTick);

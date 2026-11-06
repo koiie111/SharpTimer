@@ -16,6 +16,9 @@ public partial class SharpTimer
         BhopBindContentAtLoad();
         try
         {
+            // Clean up any remaining command entities synchronously. The spawn
+            // listener also blocks logic_auto IO queued before OnMapStart.
+            Utils.KillServerCommandEnts();
             _gameRules = null;
             Server.NextFrame(() =>
             {
@@ -53,7 +56,6 @@ public partial class SharpTimer
                 stageTriggerAngs.Clear();
                 stageTriggerPoses.Clear();
 
-                Utils.KillServerCommandEnts();
                 globalDisabled = false;
 
                 if (!sqlCheck && !BhopRecordsEnabled)
