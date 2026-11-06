@@ -108,14 +108,14 @@
     },
     {
       "source": "panorama/styles/custom_game/bhop_ui.css",
-      "source_sha256": "2bb51f1781ccd6082adc687e7346bae1634359b60e141099aab22ae67ac00bef",
+      "source_sha256": "36562672a6de89e285b65548aed572e96626c5e67175e1c07e60676ba252dde7",
       "compiled": "panorama/styles/custom_game/bhop_ui.vcss_c",
-      "sha256": "8d9207267c1103e1e618f5b87b1d4bf5596505eb52b4385f5cc9beafd839f8b1",
-      "bytes": 7643
+      "sha256": "b4a3999c4e946476cd174fb0d63c4f9664d71533c6507096e841881bca531915",
+      "bytes": 7660
     }
   ],
-  "vpk_sha256": "15f98483fd5e2b39e7857381ec754ff4a1389a2cbe92f42e8f20c4a93f4032a7",
-  "vpk_bytes": 4351702,
+  "vpk_sha256": "63dc5e9fcf9079cbf1fb6d7ed1b1fda8c5ee1914ad38afaa1dd9921d623ce905",
+  "vpk_bytes": 4351719,
   "build": true,
   "server_load": false,
   "client_mount": false,

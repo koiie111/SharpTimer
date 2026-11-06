@@ -76,7 +76,7 @@ Label { color: #ecf4ff; font-family: Stratum2; font-size: 18px; white-space: nor
 .size-large { ui-scale: 120%; }
 ''',encoding='utf-8',newline='\n')
 with (style/'bhop_ui.css').open('a',encoding='utf-8',newline='\n') as css:
- css.write('.RankCard { flow-children: right; height: 76px; width: 100%; }\n.RankIcon { width: 64px; height: 64px; background-size: contains; }\n.RankTitle { vertical-align: center; margin-left: 12px; }\n')
+ css.write('.RankCard { flow-children: right; height: 76px; width: 100%; }\n.RankIcon { width: 64px; height: 64px; background-size: 100% 100%; }\n.RankTitle { vertical-align: center; margin-left: 12px; }\n')
  for key in ['unranked','bronze','silver','gold','platinum','diamond','master','legend','royalty','god','champion']:
   css.write(f'.rank-{key} {{ background-image: url("s2r://materials/bhop/ranks/{key}.vtex"); }}\n')
 manifest={'classes':sorted(set(__import__('re').findall(r'\.([A-Za-z][\w-]*)', (style/'bhop_ui.css').read_text(encoding='utf-8')))),'events':['OnCustomHudClicked','OnTick','PlayerDeath','PlayerTeam','RoundStart','MapChanged','Disconnect','Unload'],'version':1,'adapter_pin':'255a21761606de58dd9b8cf0270ea545864a6ec7','pool':10,'tabs':tabs,'buttons':buttons,'command_alternatives':{key:'!bhopmenu '+key for key in buttons},'layouts':{}}

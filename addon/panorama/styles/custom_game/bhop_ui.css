@@ -36,7 +36,7 @@ Label { color: #ecf4ff; font-family: Stratum2; font-size: 18px; white-space: nor
 .size-normal { ui-scale: 100%; }
 .size-large { ui-scale: 120%; }
 .RankCard { flow-children: right; height: 76px; width: 100%; }
-.RankIcon { width: 64px; height: 64px; background-size: contains; }
+.RankIcon { width: 64px; height: 64px; background-size: 100% 100%; }
 .RankTitle { vertical-align: center; margin-left: 12px; }
 .rank-unranked { background-image: url("s2r://materials/bhop/ranks/unranked.vtex"); }
 .rank-bronze { background-image: url("s2r://materials/bhop/ranks/bronze.vtex"); }
