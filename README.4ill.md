@@ -68,7 +68,10 @@ Restore alone never revives an attempt. Pawn-handle/interpolation read failures
 also latch practice and abort recording. See tests/ruleset/README.md.
 Reviewer fixed one-use teleport permits, pre-ACK catalog replay protection and
 key-display preference persistence/defaults. B3 website was accepted offline in the site repo.
-B4 Panorama offline implementation is awaiting independent review; see README.panorama.md.
-B5 is not started. Current build: 0.4.2+4ill.b4.
+B4 Panorama passed independent offline review; see README.panorama.md.
+B5 release packaging is prepared in the website repo plans/bhop/release, awaiting
+separate B5 review. No engine/physics/store/HUD source changes for B5.
+Current binary version remains 0.4.2+4ill.b4; source/package identity is the exact
+commit and SHA-256 in the release manifest, not a new version label.
 Native replay bot, interpolation/trigger witnesses, physical playthroughs and
 resource SLO are still unverified on the real runtime/client.
