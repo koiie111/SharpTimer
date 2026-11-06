@@ -13,6 +13,7 @@ public partial class SharpTimer
     private void OnMapStartHandler(string mapName)
     {
         BhopMapChanged();
+        BhopBindContentAtLoad();
         try
         {
             _gameRules = null;

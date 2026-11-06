@@ -27,6 +27,7 @@ namespace SharpTimer
         {
             try
             {
+                BhopCheckContext();
                 int currentTick = Server.TickCount;
 
                 UpdateGameRestartFlag();

@@ -59,6 +59,6 @@ public sealed record LeaderboardRow(long Place, Guid RunId, string SteamId64, st
 public sealed record LeaderboardPage(LeaderboardRequest Query, IReadOnlyList<LeaderboardRow> Rows,
     long Total, LeaderboardRow? Self, long Revision, bool Stale, long FetchedAtUtcMs);
 public sealed record Admission(long CourseRevisionId, long MapId, string MapName, string PhysicsHash,
-    string ZonesHash, long TickIntervalNs, long Revision, bool Allowed);
+    string ZonesHash, long TickIntervalNs, long Revision, bool Allowed, string WorkshopId = "", string ContentHash = "");
 public sealed record BhopStorageState(string State, int PendingLocal, long Queued, long OldestAgeMs,
     long FreeBytes, long? LastSuccessUtcMs, bool RankedStartAllowed);

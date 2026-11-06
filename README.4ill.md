@@ -34,8 +34,10 @@ be `4ill_bhop`, plugin account only, private/TLS transport), absolute
 `BHOP_OUTBOX_PATH` outside Git/addon, and positive `BHOP_SERVER_ID`.
 `BHOP_RANKED_ACCEPTED` defaults closed; **do not enable it or seed a real active
 revision before the outstanding B0/client/ruleset acceptance**. A verified DB
-revision, open admission timeline, matching tick interval and healthy local
-storage are also required. Practice remains available when storage is closed.
+revision and open admission timeline must match a verified loaded rules context
+(Workshop/content, effective zones/physics, tick interval); healthy local
+storage is also required. See `tests/ruleset/README.md` for the targeted gate
+contract and offline checks. Practice remains available when storage is closed.
 
 Offline harness (isolated MySQL 8 fixture required):
 `dotnet restore tests/records/Records.csproj --locked-mode`, then set

@@ -172,12 +172,12 @@ public sealed class RecordStore(string connectionString, CancellationToken cance
         using var cmd=Command(c,null,"""
             SELECT v.id,m.id,m.name,v.physics_hash,v.zones_hash,v.tick_interval_ns,s.revision,
               (m.enabled AND v.verified AND NOT s.ranked_pause AND COALESCE(
-              (SELECT allowed FROM bhop_admission WHERE course_revision_id=v.id AND effective_ms<=@t ORDER BY effective_ms DESC LIMIT 1),0))
+              (SELECT allowed FROM bhop_admission WHERE course_revision_id=v.id AND effective_ms<=@t ORDER BY effective_ms DESC LIMIT 1),0)),m.workshop_id,v.content_hash
             FROM bhop_maps m JOIN bhop_course_revisions v ON v.id=m.active_course_revision
             JOIN bhop_state s ON s.id=1 WHERE m.name=@m
             """,("@t",now),("@m",map));
         using var r=await cmd.ExecuteReaderAsync(cancellation);
-        return !await r.ReadAsync(cancellation)?null:new Admission(r.GetInt64(0),r.GetInt64(1),r.GetString(2),r.GetString(3),r.GetString(4),r.GetInt64(5),r.GetInt64(6),r.GetBoolean(7));
+        return !await r.ReadAsync(cancellation)?null:new Admission(r.GetInt64(0),r.GetInt64(1),r.GetString(2),r.GetString(3),r.GetString(4),r.GetInt64(5),r.GetInt64(6),r.GetBoolean(7),r.GetString(8),r.GetString(9));
     }
 
     // This same SQL is the read contract for PHP/HUD. All-time deliberately reads

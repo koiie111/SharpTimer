@@ -189,6 +189,7 @@ public partial class SharpTimer : BasePlugin
     public override void Unload(bool hotReload)
     {
         bhopStop.Cancel();
+        bhopContent?.Dispose();
         if (bhopOutbox != null) bhopOutbox.DisposeAsync().AsTask().GetAwaiter().GetResult();
         if (isLinux)
             RunCommand?.Unhook(OnRunCommandPre, HookMode.Pre);
