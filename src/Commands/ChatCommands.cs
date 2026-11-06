@@ -533,6 +533,7 @@ namespace SharpTimer
                 return;
 
             playerTimers[slot].HideKeys = playerTimers[slot].HideKeys ? false : true;
+            BhopSavePreferences(player);
 
             if (playerTimers[slot].HideKeys)
                 Utils.PrintToChat(player, Localizer["keys_hidden"]);

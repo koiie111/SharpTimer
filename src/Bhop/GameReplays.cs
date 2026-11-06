@@ -233,6 +233,8 @@ public partial class SharpTimer
             var now=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
             foreach(var (run,replay) in await bhopStore.CleanupCandidates(now)) {
                 if(bhopReplayReferences.GetValueOrDefault(replay)>0)continue;
+                // Catalog publication can precede the local ACK, including recovery after a crash.
+                if(bhopOutbox!=null&&await bhopOutbox.ProtectsReplay(replay))continue;
                 if(apply)await bhopStore.DeleteReplayIfUnreferenced(run,replay,now,()=>bhopReplayFiles.Delete(replay));
                 else bhopMain.Enqueue(()=>Utils.LogError($"BHOP cleanup dry-run run={run} replay={replay}"));
             }

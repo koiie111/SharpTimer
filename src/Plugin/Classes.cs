@@ -190,7 +190,7 @@ namespace SharpTimer
         //player settings/stats
         public bool Azerty { get; set; }
         public bool HideTimerHud { get; set; }
-        public bool HideKeys { get; set; }
+        public bool HideKeys { get; set; } = true;
         public bool HidePlayers { get; set; }
         public bool HideWeapon { get; set; }
         public bool HideChatSpeed { get; set; }

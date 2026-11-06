@@ -60,6 +60,9 @@ Slow/full storage closes new ranked, time delivery remains independent.
 Read the site repo plans/bhop/gameplay/README.md for the exact catalog protocol,
 standalone SQL/grants, retention/backup contract, command list and pending live.
 Offline tests: tests/gameplay/README.md. B0/B1 retain their accepted_offline /
-awaiting_live status. B2 awaits a separate review; B3/B4/B5 are not implemented.
+awaiting_live status. B2 review is fix_required: the per-pawn physics/move-type
+admission gate remains incomplete (site plans/bhop/reviews/B2.md, B2-PHYSICS-01).
+Reviewer fixed one-use teleport permits, pre-ACK catalog replay protection and
+key-display preference persistence/defaults. B3/B4/B5 are not implemented.
 Native replay bot, interpolation/trigger witnesses, physical playthroughs and
 resource SLO are still unverified on the real runtime/client.

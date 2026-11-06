@@ -33,7 +33,11 @@ native.Observe(p);Check(t.BhopRules==null&&!t.BhopAttempt.Armed,"actual native a
 t.BhopAttempt.Restart();t.BhopAttempt.Start(true);t.BhopRules=new();Server.TickCount=10;
 native.MapTeleport(p);p.PlayerPawn.Value.InterpolationFrame++;native.Observe(p);
 Check(t.BhopRules!=null&&t.BhopAttempt.Armed,"single map trigger discontinuity permitted");
-p.PlayerPawn.Value.InterpolationFrame+=2;native.Observe(p);Check(t.BhopRules==null,"second teleport cannot reuse map permit");
+p.PlayerPawn.Value.InterpolationFrame++;native.Observe(p);Check(t.BhopRules==null,"second single-step teleport cannot reuse map permit in same tick");
+t.BhopAttempt.Restart();t.BhopAttempt.Start(true);t.BhopRules=new();Server.TickCount=20;
+native.MapTeleport(p);Server.TickCount++;p.PlayerPawn.Value.InterpolationFrame++;native.Observe(p);
+Check(t.BhopRules!=null,"map permit allows one next-tick discontinuity");
+p.PlayerPawn.Value.InterpolationFrame++;native.Observe(p);Check(t.BhopRules==null,"next-tick map permit is consumed too");
 for(int i=0;i<10;i++){Check(native.Save(p),"checkpoint accepted "+(i+1));native.playerCheckpoints.TryAdd(p.Slot,new());native.playerCheckpoints[p.Slot].Add(new());}
 Check(!native.Save(p)&&!t.BhopAttempt.Armed,"checkpoint limit 10 and common practice gate");
 var cp=new PlayerCheckpoint{Owner=p.SteamID,MapGeneration=1,Style=0,Course=0};
@@ -150,6 +154,32 @@ await store.Moderate(old.RunId,true,false,"76561198019999999","rebuild test PB",
 var candidates=await store.CleanupCandidates(now);
 Check(!candidates.Any(x=>x.Run==old.RunId),"PB 20 days old survives cleanup");
 Check(!candidates.Any(x=>x.Run==recent.RunId)&&candidates.Any(x=>x.Run==expired.RunId),"weekly retained, obsolete old non-PB selected");
+// Hold delivery exactly after MySQL commit and before SQLite ACK; catalog can already be ready.
+var preAck=Run(500,now-18*86400000L,Guid.NewGuid());var preAckManifest=await Record(preAck.RunId,preAck.ReplayId!.Value);
+var entered=new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+var acked=new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+using(var releaseAck=new ManualResetEventSlim())
+await using(var preAckOutbox=new DurableOutbox(Path.Combine(root,"pre-ack.db"),store,
+    (id,status)=>{if(id==preAck.RunId&&status=="committed")acked.TrySetResult();},
+    (run,receipt)=>{if(run.RunId==preAck.RunId){entered.TrySetResult();releaseAck.Wait();}})) {
+    try {
+        for(int i=0;i<100&&!preAckOutbox.CanStart;i++)await Task.Delay(20);
+        Check(preAckOutbox.TryEnqueue(preAck),"pre-ACK replay queued");
+        await entered.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        await store.PublishReplay(preAckManifest,"ready");
+        Check(await preAckOutbox.ProtectsReplay(preAck.ReplayId.Value),"committed catalog still has delivering SQLite reference");
+        var preAckCleanup=new CleanupAdapter{bhopStore=store,bhopReplayFiles=files,bhopOutbox=preAckOutbox};
+        preAckCleanup.bhopReplayReferences[expired.ReplayId!.Value]=1;
+        await preAckCleanup.Cleanup(true);
+        Check(File.Exists(files.PathFor(preAck.ReplayId.Value,".dat")),"catalog cleanup retains replay until local ACK");
+    }finally{releaseAck.Set();}
+    await acked.Task.WaitAsync(TimeSpan.FromSeconds(10));
+    Check(!await preAckOutbox.ProtectsReplay(preAck.ReplayId.Value),"local ACK releases replay reference");
+    var releasedCleanup=new CleanupAdapter{bhopStore=store,bhopReplayFiles=files,bhopOutbox=preAckOutbox};
+    releasedCleanup.bhopReplayReferences[expired.ReplayId!.Value]=1;
+    await releasedCleanup.Cleanup(true);
+    Check(!File.Exists(files.PathFor(preAck.ReplayId.Value,".dat")),"catalog cleanup can retire replay after ACK");
+}
 var cleanup=new CleanupAdapter{bhopStore=store,bhopReplayFiles=files};
 await cleanup.Cleanup(false);while(cleanup.bhopMain.TryDequeue(out var message))message();
 Check(cleanup.Utils.Messages.Any(s=>s.Contains(expired.RunId.ToString()))&&!cleanup.Utils.Messages.Any(s=>s.Contains(root)),"actual cleanup dry-run outputs IDs only");

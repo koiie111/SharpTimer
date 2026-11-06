@@ -23,10 +23,13 @@ public partial class SharpTimer
     {
         if(p.IsBot||!playerTimers.TryGetValue(p.Slot,out var t)||p.PlayerPawn.Value is not {} pawn)return;
         int tick=pawn.InterpolationFrame;
+        int permit=bhopTeleports.TryGetValue(p.Slot,out var previous)?previous.MapPermit:-2;
         if(bhopTeleports.TryGetValue(p.Slot,out var old)&&old.Tick!=tick) {
             if(((old.Tick+1)&255)!=tick || (old.MapPermit!=Server.TickCount&&old.MapPermit!=Server.TickCount-1))BhopPractice(p,"external_teleport");
+            // One trigger grants one discontinuity, even when another observer runs in the same tick.
+            permit=-2;
         }
-        bhopTeleports[p.Slot]=(tick,bhopTeleports.TryGetValue(p.Slot,out old)?old.MapPermit:-2);
+        bhopTeleports[p.Slot]=(tick,permit);
         if(pawn.MoveType==MoveType_t.MOVETYPE_NOCLIP||pawn.ActualMoveType==MoveType_t.MOVETYPE_NOCLIP)BhopPractice(p,"noclip");
         // Collision isolation is role-independent, reapplied after spawn.
         if(pawn.Collision.CollisionGroup!=(byte)CollisionGroup.COLLISION_GROUP_DISSOLVING || pawn.Collision.CollisionAttribute.CollisionGroup!=(byte)CollisionGroup.COLLISION_GROUP_DISSOLVING)RemovePlayerCollision(p);

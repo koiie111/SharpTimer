@@ -20,6 +20,8 @@ Only native calls are stubbed. Byte equality, 24 simultaneous >300s recordings,
 bounded two-hour limit, disk failure/stall, queue references, actual cleanup,
 pending SQLite protection, dirty revision/tier/moderation races, preferences,
 anti-farm and real projection DTOs are exercised. Local files are under OS temp.
+Reviewer regressions consume a map teleport permit after one discontinuity in
+the same/next tick and hold catalog cleanup across MySQL commit → local ACK.
 The timing/RAM print is a managed/local-storage observation, not a server SLO.
 
 Run B1 records (with BHOP_TEST_GRANTS=1), then ruleset harness after B2. Preserve
