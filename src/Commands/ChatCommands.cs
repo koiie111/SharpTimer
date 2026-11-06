@@ -1351,115 +1351,21 @@ namespace SharpTimer
             {
                 for (int i = 0; i < 13; i++) //runs 13 times for the 13 styles
                 {
-                    Utils.PrintToChat(player, Localizer["styles_list", i, GetNamedStyle(i)]);
+                    if (BhopProfile.IsStyleAllowed(i))
+                        Utils.PrintToChat(player, Localizer["styles_list", i, GetNamedStyle(i)]);
                 }
                 Utils.PrintToChat(player, Localizer["style_example"]);
                 return;
             }
 
-            if (Int32.TryParse(command.GetArg(1), out var desiredStyleInt))
+            if (!BhopProfile.TryParseStyle(desiredStyle, out var desiredStyleInt))
             {
-                switch (desiredStyleInt)
-                {
-                    case 0:
-                    case 1:
-                    case 2:
-                    case 3:
-                    case 4:
-                    case 5:
-                    case 6:
-                    case 7:
-                    case 8:
-                    case 9:
-                    case 10:
-                    case 11:
-                    case 12:
-                        setStyle(player, desiredStyleInt);
-                        Utils.PrintToChat(player, Localizer["style_set", GetNamedStyle(desiredStyleInt)]);
-                        break;
-                    default:
-                        Utils.PrintToChat(player, Localizer["style_not_found", desiredStyleInt]);
-                        break;
-                }
-                RespawnPlayer(player);
+                Utils.PrintToChat(player, Localizer["style_not_found", desiredStyle]);
+                return;
             }
-            else
-            {
-                string styleLowerCase = desiredStyle.ToLower();
-                switch (styleLowerCase)
-                {
-                    case "default":
-                    case "normal":
-                    case "nrm":
-                        setStyle(player, 0);
-                        Utils.PrintToChat(player, Localizer["style_set", GetNamedStyle(0)]);
-                        break;
-                    case "lowgravity":
-                    case "lowgrav":
-                    case "lg":
-                        setStyle(player, 1);
-                        Utils.PrintToChat(player, Localizer["style_set", GetNamedStyle(1)]);
-                        break;
-                    case "sideways":
-                    case "sw":
-                        setStyle(player, 2);
-                        Utils.PrintToChat(player, Localizer["style_set", GetNamedStyle(2)]);
-                        break;
-                    case "wonly":
-                    case "onlyw":
-                        setStyle(player, 3);
-                        Utils.PrintToChat(player, Localizer["style_set", GetNamedStyle(3)]);
-                        break;
-                    case "400vel":
-                        setStyle(player, 4);
-                        Utils.PrintToChat(player, Localizer["style_set", GetNamedStyle(4)]);
-                        break;
-                    case "highgravity":
-                    case "highgrav":
-                    case "hg":
-                        setStyle(player, 5);
-                        Utils.PrintToChat(player, Localizer["style_set", GetNamedStyle(5)]);
-                        break;
-                    case "aonly":
-                    case "onlya":
-                        setStyle(player, 6);
-                        Utils.PrintToChat(player, Localizer["style_set", GetNamedStyle(6)]);
-                        break;
-                    case "donly":
-                    case "onlyd":
-                        setStyle(player, 7);
-                        Utils.PrintToChat(player, Localizer["style_set", GetNamedStyle(7)]);
-                        break;
-                    case "sonly":
-                    case "onlys":
-                        setStyle(player, 8);
-                        Utils.PrintToChat(player, Localizer["style_set", GetNamedStyle(8)]);
-                        break;
-                    case "halfsideways":
-                    case "hsw":
-                        setStyle(player, 9);
-                        Utils.PrintToChat(player, Localizer["style_set", GetNamedStyle(9)]);
-                        break;
-                    case "fastforward":
-                    case "ff":
-                        setStyle(player, 10);
-                        Utils.PrintToChat(player, Localizer["style_set", GetNamedStyle(10)]);
-                        break;
-                    case "parachute":
-                    case "para":
-                        setStyle(player, 11);
-                        Utils.PrintToChat(player, Localizer["style_set", GetNamedStyle(11)]);
-                        break;
-                    case "tas":
-                        setStyle(player, 12);
-                        Utils.PrintToChat(player, Localizer["style_set", GetNamedStyle(12)]);
-                        break;
-                    default:
-                        Utils.PrintToChat(player, Localizer["style_not_found", styleLowerCase]);
-                        break;
-                }
-                RespawnPlayer(player);
-            }
+            setStyle(player, desiredStyleInt);
+            Utils.PrintToChat(player, Localizer["style_set", GetNamedStyle(desiredStyleInt)]);
+            RespawnPlayer(player);
         }
 
         [ConsoleCommand("css_ranks", "Ranks command")]

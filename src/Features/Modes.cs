@@ -40,7 +40,7 @@ public partial class SharpTimer
     {
         _configValues = new ModeConfig[]
         {
-            new(Mode.Standard, 150f, 10f, 30.0f, 5.2f),
+            new(Mode.Standard, BhopProfile.AirAccelerate, BhopProfile.Accelerate, BhopProfile.Wishspeed, BhopProfile.Friction),
             new(Mode._85t, 150f, 10f, 37.41f, 5.2f),
             new(Mode._102t, 150f, 10f, 43.55f, 5.2f),
             new(Mode._128t, 150f, 10f, 52.59f, 5.2f),
@@ -84,6 +84,7 @@ public partial class SharpTimer
 
     public void SetPlayerMode(CCSPlayerController player, Mode mode)
     {
+        if (mode != Mode.Standard) return;
         playerTimers[player.Slot].Mode = GetModeName(mode);
         playerTimers[player.Slot].ChangedMode = true;
         
@@ -238,11 +239,11 @@ public enum Mode
 public class ModeManager
 {
     private static HashSet<Mode> enabledModes =
-        [Mode.Standard, Mode._85t, Mode._102t, Mode._128t, Mode.Source, Mode.Bhop, Mode.Custom];
+        [Mode.Standard];
 
     public static bool IsModeEnabled(Mode mode) => enabledModes.Contains(mode);
     
-    public static void EnableMode(Mode mode) => enabledModes.Add(mode);
+    public static void EnableMode(Mode mode) { if (mode == Mode.Standard) enabledModes.Add(mode); }
     
     public static void DisableMode(Mode mode) => enabledModes.Remove(mode);
     

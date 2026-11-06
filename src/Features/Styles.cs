@@ -9,6 +9,7 @@ namespace SharpTimer
     {
         public void setStyle(CCSPlayerController player, int style)
         {
+            if (!BhopProfile.IsStyleAllowed(style)) return;
             playerTimers[player.Slot].RespawnPos = "";
             playerTimers[player.Slot].BonusRespawnPos = "";
             AddTimer(0.1f, () =>
