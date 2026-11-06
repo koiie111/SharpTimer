@@ -144,6 +144,7 @@ public partial class SharpTimer
                 try{subject=specTargets.GetValueOrDefault(p.Pawn.Value!.ObserverServices!.ObserverTarget.Index);}
                 catch{subject=null;}
             }
+            if(subject is not {IsValid:true})subject=null;
             int target=subject?.Slot??-1;
             if(s.Target!=target){s.Invalidate();s.Start();s.Target=target;bhopDispatch.Cancel(s.Viewer,"bhop_hud");}
             var shown=subject!=null&&playerTimers.TryGetValue(subject.Slot,out var other)?other:null;
@@ -163,7 +164,8 @@ public partial class SharpTimer
             HudVar(s,"bhop_hud","context",$"{Server.MapName} · {GetNamedStyle(style)} · {(subject==p?"Вы":subject==null?"Наблюдение / freecam":"Наблюдение: "+subject.PlayerName)}");
             long ticks=shown?.IsReplaying==true?playerReplays.GetValueOrDefault(target)?.CurrentPlaybackFrame??0:shown?.TimerTicks??0;
             HudVar(s,"bhop_hud","timer",subject==null?"—":BhopRunCompletedV1.Format((long)(ticks*Server.TickInterval*1000000000)));
-            var velocity=subject?.PlayerPawn.Value?.AbsVelocity;
+            var pawn=subject?.PlayerPawn.Value;
+            var velocity=pawn is {IsValid:true}?pawn.AbsVelocity:null;
             HudVar(s,"bhop_hud","speed",$"{(velocity==null?0:Math.Sqrt(velocity.X*velocity.X+velocity.Y*velocity.Y)):0} u/s");
             HudVar(s,"bhop_hud","state",subject==null?"Наблюдение":shown?.BhopAttempt.Mode==AttemptMode.Practice?"Тренировка — без рекорда":shown?.IsReplaying==true?"REPLAY":$"{shown?.BhopAttempt.Mode} · {(BhopStorage.RankedStartAllowed?"ranked":"зачёт закрыт")} · {BhopStorageHealth}");
             HudVar(s,"bhop_hud","records",$"{(s.All==null||s.Week==null?"Данные недоступны / pending · ":s.All.Stale||s.Week.Stale?"STALE · ":"")}PB: {s.All?.Self?.FormattedTime??"—"} · SR: {s.Leader} · 7d: {s.WeekLeader}");

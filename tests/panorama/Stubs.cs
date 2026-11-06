@@ -11,7 +11,7 @@ namespace CounterStrikeSharp.API.Core {
  public enum HookResult {Continue}
  public class CCSPlayerController {public int Slot;public ulong SteamID;public bool IsValid=true,IsBot,PawnIsAlive=true;public string PlayerName="Игрок";public Handle<Pawn> PlayerPawn=new(new());public Handle<Pawn> Pawn=new(new());public int Buttons=5;}
  public class Handle<T>(T value){public T Value=value;}
- public class Pawn {public Observer ObserverServices=new();public Velocity AbsVelocity=new();}
+ public class Pawn {public bool IsValid=true;public Observer ObserverServices=new();public Velocity AbsVelocity=new();}
  public class Observer {public Target ObserverTarget=new();}public class Target {public uint Index;}
  public class Velocity {public float X=100,Y=200;}
  public class CCSCustomHudLayout {public List<int> PlayerLayoutStates=Enumerable.Range(0,64).ToList();public string Name="";public bool IsValid=true;public Dictionary<int,bool> Capture=[];public bool IsInputCaptureEnabled(CCSPlayerController p)=>Capture.GetValueOrDefault(p.Slot);}
