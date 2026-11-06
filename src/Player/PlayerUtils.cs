@@ -236,6 +236,8 @@ namespace SharpTimer
 
         public async Task<int> GetPreviousPlayerRecord(string steamId, int bonusX = 0)
         {
+            if (BhopRecordsEnabled) { return await BhopPrevious(steamId,currentMapName!,0,bonusX); }
+
             string currentMapNamee = bonusX == 0 ? currentMapName! : $"{currentMapName}_bonus{bonusX}";
             string mapRecordsFileName = $"{currentMapNamee}.json";
             string mapRecordsPath = Path.Combine(playerRecordsPath!, mapRecordsFileName);
@@ -512,6 +514,7 @@ namespace SharpTimer
         {
             if (player.IsValid && playerTimers!.TryGetValue(player.Slot, out var playerTimer))
             {
+                playerTimer.BhopRules = null;
                 playerTimer.TimerTicks = 0;
                 playerTimer.StageTicks = 0;
                 playerTimer.BonusTimerTicks = 0;

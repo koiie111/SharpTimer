@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../SharpTimerAPI/BhopRecords.cs" Link="BhopRecords.cs" />
+    <Compile Include="../../src/Bhop/RecordStore.cs" Link="RecordStore.cs" />
+    <Compile Include="../../src/Bhop/DurableOutbox.cs" Link="DurableOutbox.cs" />
+    <Compile Include="../../src/Bhop/RecordReader.cs" Link="RecordReader.cs" />
+    <PackageReference Include="MySqlConnector" Version="2.2.7" />
+    <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="10.0.12" />
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="2.1.11" />
+  </ItemGroup>
+</Project>

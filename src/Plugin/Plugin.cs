@@ -1,4 +1,4 @@
-﻿using CounterStrikeSharp.API;
+using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Modules.Timers;
 using FixVectorLeak;
 using System.Text;
@@ -12,6 +12,7 @@ public partial class SharpTimer
 {
     private void OnMapStartHandler(string mapName)
     {
+        BhopMapChanged();
         try
         {
             _gameRules = null;
@@ -53,7 +54,7 @@ public partial class SharpTimer
                 Utils.KillServerCommandEnts();
                 globalDisabled = false;
 
-                if (!sqlCheck)
+                if (!sqlCheck && !BhopRecordsEnabled)
                 {
                     if (useMySQL)
                     {
@@ -708,6 +709,8 @@ public partial class SharpTimer
 
     public async Task<(string, string, int)> GetMapRecordSteamID(int bonusX = 0, int top10 = 0)
     {
+            if (BhopRecordsEnabled) { return await BhopMapRecord(bonusX,top10,0); }
+
         string mapRecordsPath = Path.Combine(playerRecordsPath!,
             bonusX == 0 ? $"{currentMapName}.json" : $"{currentMapName}_bonus{bonusX}.json");
 

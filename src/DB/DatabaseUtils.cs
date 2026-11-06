@@ -39,6 +39,7 @@ namespace SharpTimer
     {
         public async Task<IDbConnection> OpenConnectionAsync()
         {
+            if(BhopRecordsEnabled) throw new global::SharpTimer.Bhop.StorageException("legacy_storage_disabled");
             IDbConnection? connection = null;
             switch (dbType)
             {
@@ -68,6 +69,7 @@ namespace SharpTimer
 
         public IDbConnection OpenConnection()
         {
+            if(BhopRecordsEnabled) throw new global::SharpTimer.Bhop.StorageException("legacy_storage_disabled");
             IDbConnection? connection = null;
             switch (dbType)
             {
@@ -769,6 +771,8 @@ namespace SharpTimer
         public async Task SavePlayerTimeToDatabase(CCSPlayerController? player, int timerTicks, string steamId,
             string playerName, int slot, bool playerCheck, int bonusX = 0, int style = 0, string mode = "")
         {
+            if (BhopRecordsEnabled) { throw new global::SharpTimer.Bhop.StorageException("legacy_record_writer_disabled"); }
+
             Utils.LogDebug(
                 $"Trying to save player {(bonusX != 0 ? $"bonus {bonusX} time" : "time")} to database for {playerName} {timerTicks}");
             try
@@ -1221,6 +1225,8 @@ namespace SharpTimer
         public async Task GetPlayerStats(CCSPlayerController? player, string steamId, string playerName, int slot,
             bool fromConnect)
         {
+            if (BhopRecordsEnabled) { return; }
+
             Utils.LogDebug($"Trying to get player stats from database for {playerName}");
             try
             {
@@ -1489,6 +1495,8 @@ namespace SharpTimer
         public async Task SavePlayerStageTimeToDatabase(CCSPlayerController? player, int timerTicks, int stage,
             string velocity, string steamId, string playerName, int slot, bool playerCheck, int bonusX = 0, int style = 0, string mode = "")
         {
+            if (BhopRecordsEnabled) { return; }
+
             Utils.LogDebug(
                 $"Trying to save player {(bonusX != 0 ? $"bonus {bonusX} stage {stage} time" : $"stage {stage} time")} to database for {playerName} {timerTicks}");
             try
@@ -1742,6 +1750,8 @@ namespace SharpTimer
 
         public async Task SetPlayerStats(CCSPlayerController? player, string steamId, string playerName, int slot, bool playerCheck)
         {
+            if (BhopRecordsEnabled) { return; }
+
             Utils.LogDebug($"Trying to set player stats in database for {playerName}");
             try
             {
@@ -2489,6 +2499,8 @@ namespace SharpTimer
         public async Task<(string, string, int)> GetMapRecordSteamIDFromDatabase(int bonusX = 0, int top10 = 0,
             int style = 0, string mode = "")
         {
+            if (BhopRecordsEnabled) { return await BhopMapRecord(bonusX,top10,style); }
+
             Utils.LogDebug($"Trying to get {(bonusX != 0 ? $"bonus {bonusX}" : "map")} record steamid from database");
             try
             {
@@ -2606,6 +2618,7 @@ namespace SharpTimer
 
         public async Task<(string, string, string)> GetStageRecordSteamIDFromDatabase(int stage, int style, string mode, int bonusX = 0, int top10 = 0)
         {
+            if(BhopRecordsEnabled) return ("null","null","null");
             Utils.LogDebug(
                 $"Trying to get {(bonusX != 0 ? $"bonus {bonusX} stage {stage}" : $"stage {stage}")} record steamid from database");
             try
@@ -2726,6 +2739,7 @@ namespace SharpTimer
 
         public async Task<(int, string)> GetStageRecordFromDatabase(int stage, string steamId, int style, string mode, int bonusX = 0)
         {
+            if(BhopRecordsEnabled) return (0,"null");
             Utils.LogDebug(
                 $"Trying to get {(bonusX != 0 ? $"bonus {bonusX} stage {stage}" : $"stage {stage}")} record steamid from database");
             try
@@ -2821,6 +2835,8 @@ namespace SharpTimer
         public async Task<int> GetPreviousPlayerRecordFromDatabase(string steamId, string currentMapName,
             string playerName, int bonusX = 0, int style = 0, string mode = "")
         {
+            if (BhopRecordsEnabled) { return await BhopPrevious(steamId,currentMapName,style,bonusX); }
+
             Utils.LogDebug(
                 $"Trying to get Previous {(bonusX != 0 ? $"bonus {bonusX} time" : "time")} from database for {playerName}");
             try
@@ -2887,6 +2903,7 @@ namespace SharpTimer
         public async Task<int> GetPreviousPlayerStageRecordFromDatabase(string steamId,
             string currentMapName, int stage, string playerName, int bonusX = 0)
         {
+            if(BhopRecordsEnabled) return 0;
             Utils.LogDebug(
                 $"Trying to get Previous {(bonusX != 0 ? $"bonus {bonusX} stage {stage} time" : $"stage {stage} time")} from database for {playerName}");
             try
@@ -2950,6 +2967,7 @@ namespace SharpTimer
 
         public async Task<int> GetPlayerPointsFromDatabase(string steamId, string playerName)
         {
+            if(BhopRecordsEnabled) return 0;
             Utils.LogDebug("Trying GetPlayerPointsFromDatabase");
             int playerPoints = 0;
 
@@ -3008,6 +3026,8 @@ namespace SharpTimer
         public async Task<Dictionary<int, PlayerRecord>> GetSortedRecordsFromDatabase(int limit = 0, int bonusX = 0,
             string mapName = "", int style = 0, string mode = "")
         {
+            if (BhopRecordsEnabled) { return await BhopLegacyRecords(string.IsNullOrEmpty(mapName)?currentMapName!:mapName,style,limit,bonusX); }
+
             Utils.LogDebug($"Trying GetSortedRecords {(bonusX != 0 ? $"bonus {bonusX}" : "")} from database");
             using (var connection = await OpenConnectionAsync())
             {
@@ -3121,6 +3141,8 @@ namespace SharpTimer
         public async Task<Dictionary<int, PlayerRecord>> GetTopPlayersFromDatabase(int limit = 0, int bonusX = 0,
             string mapName = "", int style = 0, string mode = "", string type = "")
         {
+            if (BhopRecordsEnabled) { throw new global::SharpTimer.Bhop.StorageException("legacy_reader_disabled"); }
+
             Utils.LogDebug($"Trying GetSortedRecords {(bonusX != 0 ? $"bonus {bonusX}" : "")} from database");
             using (var connection = await OpenConnectionAsync())
             {
@@ -3339,6 +3361,8 @@ namespace SharpTimer
         public async Task<List<PlayerRecord>> GetAllSortedRecordsFromDatabase(int limit = 0, int bonusX = 0,
             int style = 0, string mode = "")
         {
+            if (BhopRecordsEnabled) { throw new global::SharpTimer.Bhop.StorageException("legacy_reader_disabled"); }
+
             Utils.LogDebug($"Trying GetSortedRecords {(bonusX != 0 ? $"bonus {bonusX}" : "")} from database");
             using (var connection = await OpenConnectionAsync())
             {
@@ -3453,6 +3477,8 @@ namespace SharpTimer
         public async Task<Dictionary<string, PlayerRecord>> GetSortedStageRecordsFromDatabase(int stage, int limit = 0,
             int bonusX = 0, string mapName = "", int style = 0, string mode = "")
         {
+            if (BhopRecordsEnabled) { throw new global::SharpTimer.Bhop.StorageException("legacy_reader_disabled"); }
+
             Utils.LogDebug($"Trying GetSortedStageRecords {(bonusX != 0 ? $"bonus {bonusX}" : "")} from database");
             using (var connection = await OpenConnectionAsync())
             {
@@ -3563,6 +3589,7 @@ namespace SharpTimer
 
         public async Task<Dictionary<string, PlayerPoints>> GetSortedPointsFromDatabase()
         {
+            if(BhopRecordsEnabled) return [];
             Utils.LogDebug("Trying GetSortedPoints from database");
             using (var connection = await OpenConnectionAsync())
             {
@@ -3723,6 +3750,8 @@ namespace SharpTimer
 
         public async Task AddJsonTimesToDatabaseAsync()
         {
+            if (BhopRecordsEnabled) { return; }
+
             try
             {
                 string recordsDirectoryNamee = "SharpTimer/PlayerRecords";

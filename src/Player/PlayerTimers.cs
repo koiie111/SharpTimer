@@ -26,6 +26,7 @@ namespace SharpTimer
         public void OnTimerStart(CCSPlayerController? player, int bonusX = 0)
         {
             if (!IsAllowedPlayer(player)) return;
+            BhopStart(player!, playerTimers[player!.Slot], bonusX);
             
             try
             {
@@ -130,6 +131,12 @@ namespace SharpTimer
 
             if (useTriggers || useTriggersAndFakeZones) Utils.LogDebug($"Stopping Timer for {playerName}");
 
+            if (BhopRecordsEnabled)
+            {
+                BhopFinish(player, playerTimer, currentTicks);
+                return;
+            }
+
             if (enableDb)
             {
                 bool playerValid = IsAllowedPlayer(player);
@@ -144,6 +151,7 @@ namespace SharpTimer
 
         public void OnBonusTimerStop(CCSPlayerController? player, int bonusX)
         {
+            if (BhopRecordsEnabled) return;
             if (!IsAllowedPlayer(player) || playerTimers[player!.Slot].IsBonusTimerRunning == false)
                 return;
 

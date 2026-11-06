@@ -179,6 +179,7 @@ namespace SharpTimer
 
         private void OnMapEndHandler()
         {
+            BhopMapChanged();
             connectedPlayers.Clear();
             playerTimers.Clear();
             playerCheckpoints.Clear();

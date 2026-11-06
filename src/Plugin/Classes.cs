@@ -132,6 +132,9 @@ namespace SharpTimer
 
     public class PlayerTimerInfo
     {
+        public Guid BhopRunId { get; set; }
+        public int BhopStyle { get; set; }
+        public SharpTimerAPI.Bhop.Admission? BhopRules { get; set; }
         //timer
         public bool IsTimerRunning { get; set; }
         public int AFKTicks { get; set; }

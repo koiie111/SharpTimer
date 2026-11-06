@@ -623,6 +623,8 @@ namespace SharpTimer
         [CommandHelper(whoCanExecute: CommandUsage.CLIENT_ONLY)]
         public void PrintTopRecords(CCSPlayerController? player, CommandInfo command)
         {
+            if (BhopRecordsEnabled) { BhopShowRecords(player,"all"); return; }
+
             if (!IsPlayerOrSpectator(player) || topEnabled == false)
                 return;
 
@@ -815,6 +817,8 @@ namespace SharpTimer
         [CommandHelper(whoCanExecute: CommandUsage.CLIENT_ONLY)]
         public void RankCommand(CCSPlayerController? player, CommandInfo command)
         {
+            if (BhopRecordsEnabled) { BhopShowRecords(player,"all"); return; }
+
             if (!IsPlayerOrSpectator(player) || rankEnabled == false)
                 return;
 
@@ -832,6 +836,8 @@ namespace SharpTimer
 
         public async Task RankCommandHandler(CCSPlayerController? player, string steamId, int slot, string playerName, bool sendRankToHUD = false, int style = 0, string mode = "")
         {
+            if (BhopRecordsEnabled) { return; }
+
             if (player == null || steamId == "0")
                 return;
 
@@ -926,6 +932,8 @@ namespace SharpTimer
         [CommandHelper(whoCanExecute: CommandUsage.CLIENT_ONLY)]
         public void SRCommand(CCSPlayerController? player, CommandInfo command)
         {
+            if (BhopRecordsEnabled) { BhopShowRecords(player,"all"); return; }
+
             if (!IsPlayerOrSpectator(player) || rankEnabled == false)
                 return;
 

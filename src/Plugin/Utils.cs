@@ -530,6 +530,8 @@ namespace SharpTimer
 
         public async Task<Dictionary<string, PlayerRecord>> GetSortedRecords(int bonusX = 0, string mapName = "")
         {
+            if (Plugin.BhopRecordsEnabled) { return (await Plugin.BhopLegacyRecords(string.IsNullOrEmpty(mapName)?Plugin.currentMapName!:mapName,0,100,bonusX)).Values.ToDictionary(r=>r.SteamID!); }
+
             string? currentMapNamee;
             if (string.IsNullOrEmpty(mapName))
                 currentMapNamee = bonusX == 0 ? $"{Plugin.currentMapName!}.json" : $"{Plugin.currentMapName}_bonus{bonusX}.json";

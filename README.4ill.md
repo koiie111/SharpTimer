@@ -1,4 +1,4 @@
-# 4ill BHOP — B0 foundation
+# 4ill BHOP — B0 foundation + B1 records
 
 Local isolated fork of SharpTimer v0.4.2, upstream commit
 `deaf86087389e76178730607e3a26c7ac82bdeef`, branch `codex/bhop`.
@@ -17,5 +17,30 @@ This fork must not submit to upstream global leaderboards.
 
 Versioned config, runtime artifact hashes, seams and live checklist are owned by
 `koiie111/4ill.ru`, `plans/bhop/foundation/` and `plans/bhop/source-lock.json`.
-No production installation or client compatibility is claimed. This is a baseline,
-not the B1 journal/outbox or B2 practice/replay implementation.
+No production installation or client compatibility is claimed. B0 runtime pins,
+nativeexit1 overlay, compile API 375, managed API 379 and .NET runtime 10.0.3
+are unchanged. The ranked map remains closed pending client acceptance.
+
+B1 adds `SharpTimerAPI/BhopRecords.cs`, additive capability
+`sharptimer:bhop_records_v1`, and `src/Bhop/` journal, SQLite outbox and reader.
+`!top`, `!rank`, `!sr` use the BHOP reader; `!weekly` uses the last 168 hours.
+Legacy PlayerRecords/JSON reads and writes are bypassed or disabled; upstream
+tables are retained. Legacy FinishMapEvent keeps its signature and is emitted
+after commit with transactional PB/SR flags for the same connected player.
+The new value-only event describes a measured finish, not a commit receipt.
+
+Storage configuration is external: `BHOP_DB_CONNECTION_STRING` (database must
+be `4ill_bhop`, plugin account only, private/TLS transport), absolute
+`BHOP_OUTBOX_PATH` outside Git/addon, and positive `BHOP_SERVER_ID`.
+`BHOP_RANKED_ACCEPTED` defaults closed; **do not enable it or seed a real active
+revision before the outstanding B0/client/ruleset acceptance**. A verified DB
+revision, open admission timeline, matching tick interval and healthy local
+storage are also required. Practice remains available when storage is closed.
+
+Offline harness (isolated MySQL 8 fixture required):
+`dotnet restore tests/records/Records.csproj --locked-mode`, then set
+`BHOP_TEST_CONNECTION` and run
+`dotnet run --project tests/records/Records.csproj -c Release --no-restore`.
+SQL, shared PHP query, minimal grants, exact repeat commands and evidence:
+`E:/OSPanel/home/bhop-site/plans/bhop/records/README.md` in the site repository.
+B2 practice/points/replay behavior and B3/B4 UI are not implemented by B1.
