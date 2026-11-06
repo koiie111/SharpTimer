@@ -9,7 +9,7 @@ public sealed class PermanentRunException(string code) : Exception(code);
 public sealed record DeliveryReceipt(string? Rejection, bool NewRun, bool IsPb, bool IsSr);
 
 // A connection per operation; all writers take state -> course locks, including moderation.
-public sealed class RecordStore(string connectionString, CancellationToken cancellation=default)
+public sealed partial class RecordStore(string connectionString, CancellationToken cancellation=default)
 {
     internal RecordStore WithCancellation(CancellationToken token)=>new(connectionString,token);
     async Task<MySqlConnection> Open()

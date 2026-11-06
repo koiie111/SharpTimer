@@ -30,6 +30,7 @@ public partial class SharpTimer
                 {
                     //Utils.LogDebug("Re-Executing SharpTimer/custom_exec");
                     Server.ExecuteCommand("execifexists SharpTimer/custom_exec.cfg");
+                Server.ExecuteCommand("execifexists SharpTimer/bhop-b2.cfg");
                     if (execCustomMapCFG == true)
                     {
                         string MapExecFile = Utils.GetClosestMapCFGMatch();
@@ -282,6 +283,7 @@ public partial class SharpTimer
             {
                 Utils.LogDebug("Re-Executing SharpTimer/custom_exec");
                 Server.ExecuteCommand("execifexists SharpTimer/custom_exec.cfg");
+                Server.ExecuteCommand("execifexists SharpTimer/bhop-b2.cfg");
 
                 if (execCustomMapCFG)
                 {

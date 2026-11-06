@@ -1,4 +1,4 @@
-# 4ill BHOP — B0 foundation + B1 records
+# 4ill BHOP — B0/B1 foundation + B2 gameplay
 
 Local isolated fork of SharpTimer v0.4.2, upstream commit
 `deaf86087389e76178730607e3a26c7ac82bdeef`, branch `codex/bhop`.
@@ -45,4 +45,21 @@ Offline harness (isolated MySQL 8 fixture required):
 `dotnet run --project tests/records/Records.csproj -c Release --no-restore`.
 SQL, shared PHP query, minimal grants, exact repeat commands and evidence:
 `E:/OSPanel/home/bhop-site/plans/bhop/records/README.md` in the site repository.
-B2 practice/points/replay behavior and B3/B4 UI are not implemented by B1.
+B2 adds the explicit practice gate, safe restart, 10 bound/owned checkpoints,
+PB-only points worker, separate preferences, bounded upstream-format replay files,
+catalog/retention and one bot queue. Build version: 0.4.2+4ill.b2. Commands remain
+usable through chat menus; !help is no longer captured (use !helpbhop).
+
+Additional absolute BHOP_REPLAY_PATH is required for ranked storage health.
+Install cfg/SharpTimer/bhop-b2.cfg after frozen B0 overlay; the fork executes it
+after config/custom_exec. It never enables ranked acceptance. Recorder: 24 sessions,
+128-frame blocks / 8 queued blocks, hard 460800-frame (2h @64) ceiling and 256 MiB
+free-space floor. Overrun is visibly missing, never a truncated ready replay.
+Slow/full storage closes new ranked, time delivery remains independent.
+
+Read the site repo plans/bhop/gameplay/README.md for the exact catalog protocol,
+standalone SQL/grants, retention/backup contract, command list and pending live.
+Offline tests: tests/gameplay/README.md. B0/B1 retain their accepted_offline /
+awaiting_live status. B2 awaits a separate review; B3/B4/B5 are not implemented.
+Native replay bot, interpolation/trigger witnesses, physical playthroughs and
+resource SLO are still unverified on the real runtime/client.

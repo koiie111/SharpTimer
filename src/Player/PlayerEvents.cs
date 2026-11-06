@@ -76,6 +76,7 @@ namespace SharpTimer
 
                     if (isForBot == false)
                     {
+                        BhopLoadPreferences(player);
                         string steamID = player.SteamID.ToString();
                         
                         _ = Task.Run(async () =>
@@ -140,6 +141,13 @@ namespace SharpTimer
         {
             try
             {
+                if(bhopRecordings.Remove(slot,out var recording))recording.Abort();
+                bhopReplayIds.Remove(slot);bhopTeleports.Remove(slot);
+                if(connectedPlayers.TryGetValue(slot,out var departing)) {
+                    var owner=departing.SteamID.ToString();bhopReplayRequests.Remove(owner);bhopReplayNext.Remove(owner);
+                    var refs=bhopReplayQueue.References.ToList();bhopReplayQueue.Cancel(owner);
+                    BhopReleaseRemoved(refs);
+                }
                 bool wasTracked = connectedPlayers.Remove(slot);
                 playerTimers.Remove(slot);
                 playerCheckpoints.Remove(slot);

@@ -106,6 +106,10 @@ public sealed class DurableOutbox : IAsyncDisposable
         await work.Writer.WriteAsync(async c=> {try {done.SetResult(await action(c));}catch(Exception e){done.SetException(e);}},stop.Token);
         return await done.Task.WaitAsync(stop.Token);
     }
+    public Task<bool> ProtectsReplay(Guid replay)=>Invoke(async c=> {
+        using var cmd=Cmd(c,"SELECT COUNT(*) FROM outbox WHERE state<>'committed' AND json_extract(payload,'$.ReplayId')=@id",("@id",replay.ToString()));
+        return Convert.ToInt64(await cmd.ExecuteScalarAsync())>0;
+    });
     async Task Deliver()
     {
         try

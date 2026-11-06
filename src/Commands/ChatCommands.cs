@@ -68,6 +68,7 @@ namespace SharpTimer
         [CommandHelper(whoCanExecute: CommandUsage.CLIENT_ONLY)]
         public void ReplaySelfCommand(CCSPlayerController? player, CommandInfo command)
         {
+            if(BhopRecordsEnabled){BhopReplayCommand(player,command,"pb");return;}
             if (!IsAllowedPlayer(player) || enableReplays == false)
                 return;
 
@@ -91,6 +92,7 @@ namespace SharpTimer
         [CommandHelper(whoCanExecute: CommandUsage.CLIENT_ONLY)]
         public void ReplaySRCommand(CCSPlayerController? player, CommandInfo command)
         {
+            if(BhopRecordsEnabled){BhopReplayCommand(player,command,"all");return;}
             if (!IsAllowedPlayer(player) || enableReplays == false)
                 return;
 
@@ -113,6 +115,7 @@ namespace SharpTimer
         [CommandHelper(minArgs: 1, usage: "[1-10]", whoCanExecute: CommandUsage.CLIENT_ONLY)]
         public void ReplayTop10SRCommand(CCSPlayerController? player, CommandInfo command)
         {
+            if(BhopRecordsEnabled){BhopReplayCommand(player,command,"all");return;}
             if (!IsAllowedPlayer(player) || enableReplays == false)
                 return;
 
@@ -135,6 +138,7 @@ namespace SharpTimer
         [CommandHelper(whoCanExecute: CommandUsage.CLIENT_ONLY)]
         public void ReplayTop10WRCommand(CCSPlayerController? player, CommandInfo command)
         {
+            if(BhopRecordsEnabled){BhopReplayCommand(player,command,"all");return;}
             if (!IsAllowedPlayer(player) || enableReplays == false)
                 return;
 
@@ -165,6 +169,7 @@ namespace SharpTimer
         [CommandHelper(minArgs: 1, usage: "[1-10] [bonus stage]", whoCanExecute: CommandUsage.CLIENT_ONLY)]
         public void ReplayTop10WRBCommand(CCSPlayerController? player, CommandInfo command)
         {
+            if(BhopRecordsEnabled){if(player!=null)Utils.PrintToChat(player,"BHOP: только основной маршрут; !replay");return;}
             if (!IsAllowedPlayer(player) || enableReplays == false)
                 return;
 
@@ -231,6 +236,7 @@ namespace SharpTimer
         [CommandHelper(minArgs: 1, usage: "[1-10] [bonus stage]", whoCanExecute: CommandUsage.CLIENT_ONLY)]
         public void ReplayBonusCommand(CCSPlayerController? player, CommandInfo command)
         {
+            if(BhopRecordsEnabled){if(player!=null)Utils.PrintToChat(player,"BHOP: только основной маршрут; !replay");return;}
             if (!IsAllowedPlayer(player) || enableReplays == false)
                 return;
 
@@ -255,6 +261,7 @@ namespace SharpTimer
         [CommandHelper(minArgs: 1, usage: "[bonus stage]", whoCanExecute: CommandUsage.CLIENT_ONLY)]
         public void ReplayBonusPBCommand(CCSPlayerController? player, CommandInfo command)
         {
+            if(BhopRecordsEnabled){if(player!=null)Utils.PrintToChat(player,"BHOP: только основной маршрут; !replay");return;}
             if (!IsAllowedPlayer(player) || enableReplays == false)
                 return;
 
@@ -278,6 +285,7 @@ namespace SharpTimer
 
         public async Task ReplayHandler(CCSPlayerController player, int slot, string arg = "1", string pbSteamID = "69", string playerName = "unknown", int bonusX = 0, int style = 0, bool wr = false, string mode = "")
         {
+            if(BhopRecordsEnabled)return;
             bool self = false;
 
             int top10 = 1;
@@ -372,6 +380,7 @@ namespace SharpTimer
         [CommandHelper(whoCanExecute: CommandUsage.CLIENT_ONLY)]
         public void StopReplayCommand(CCSPlayerController? player, CommandInfo command)
         {
+            if(BhopRecordsEnabled){BhopStopRequest(player);return;}
             if (!IsAllowedPlayer(player) || enableReplays == false)
                 return;
 
@@ -411,7 +420,6 @@ namespace SharpTimer
             }
         }
 
-        [ConsoleCommand("css_help", "alias for !sthelp")]
         [ConsoleCommand("css_sthelp", "Prints all commands for the player")]
         [CommandHelper(whoCanExecute: CommandUsage.CLIENT_ONLY)]
         public void HelpCommand(CCSPlayerController? player, CommandInfo command)
@@ -492,6 +500,7 @@ namespace SharpTimer
                 return;
 
             playerTimers[slot].HideTimerHud = !playerTimers[slot].HideTimerHud;
+            BhopSavePreferences(player);
 
             if (playerTimers[slot].HideTimerHud)
                 Utils.PrintToChat(player, Localizer["hud_hidden"]);
@@ -1204,10 +1213,12 @@ namespace SharpTimer
             }
         }
 
+        [ConsoleCommand("css_restart", "BHOP restart")]
         [ConsoleCommand("css_r", "Teleports you to start")]
         [CommandHelper(whoCanExecute: CommandUsage.CLIENT_ONLY)]
         public void RespawnPlayerCommand(CCSPlayerController? player, CommandInfo command)
         {
+            if(BhopRecordsEnabled){if(player!=null)BhopRestart(player);return;}
             if (!IsAllowedPlayer(player) || respawnEnabled == false)
                 return;
 
@@ -1273,6 +1284,7 @@ namespace SharpTimer
         [CommandHelper(whoCanExecute: CommandUsage.CLIENT_ONLY)]
         public void NoclipCommand(CCSPlayerController? player, CommandInfo command)
         {
+            if(BhopRecordsEnabled){BhopNoclip(player);return;}
             if (player == null || !player.PawnIsAlive || (enableNoclip == false && !AdminManager.PlayerHasPermissions(player, "@css/cheats")))
                 return;
 
@@ -1326,7 +1338,7 @@ namespace SharpTimer
             if (ReplayCheck(player))
                 return;
 
-            if (!isLinux && !enableDb)
+            if (!BhopRecordsEnabled && !isLinux && !enableDb)
             {
                 Utils.PrintToChat(player, Localizer["styles_not_supported"]);
                 return;
@@ -1337,7 +1349,7 @@ namespace SharpTimer
                 return;
             }
 
-            if (!player!.PlayerPawn.Value!.AbsVelocity.IsZero())
+            if (!BhopRecordsEnabled && !player!.PlayerPawn.Value!.AbsVelocity.IsZero())
             {
                 Utils.PrintToChat(player, Localizer["styles_moving"]);
                 return;
@@ -1373,7 +1385,7 @@ namespace SharpTimer
             }
             setStyle(player, desiredStyleInt);
             Utils.PrintToChat(player, Localizer["style_set", GetNamedStyle(desiredStyleInt)]);
-            RespawnPlayer(player);
+            if(!BhopRecordsEnabled)RespawnPlayer(player);
         }
 
         [ConsoleCommand("css_ranks", "Ranks command")]
@@ -1404,6 +1416,7 @@ namespace SharpTimer
 
         public void RespawnPlayer(CCSPlayerController player, bool toEnd = false)
         {
+            if(BhopRecordsEnabled){if(toEnd)BhopPractice(player,"teleport_end");else BhopRestart(player);return;}
             try
             {
                 var slot = player.Slot;
@@ -1625,6 +1638,7 @@ namespace SharpTimer
             bool hidingPlayers = !playerTimers[slot].HidePlayers;
 
             playerTimers[slot].HidePlayers = hidingPlayers;
+            BhopSavePreferences(player);
 
             bool playerValid = IsAllowedPlayer(player);
             _ = Task.Run(async () => await SetPlayerStats(player, steamID, playerName, slot, playerValid));
@@ -1759,6 +1773,7 @@ namespace SharpTimer
 
         public void SetPlayerCP(CCSPlayerController? player, CommandInfo command, int slot)
         {
+            if(!BhopCheckpointGate(player!,true))return;
             if (((PlayerFlags)player!.Pawn.Value!.Flags & PlayerFlags.FL_ONGROUND) != PlayerFlags.FL_ONGROUND && removeCpRestrictEnabled == false)
             {
                 Utils.PrintToChat(player, Localizer["cant_use_checkpoint_in_air", (currentMapName!.Contains("surf_") ? "loc" : "checkpoint")]);
@@ -1790,6 +1805,7 @@ namespace SharpTimer
 
             playerCheckpoints[slot].Add(new PlayerCheckpoint
             {
+                Owner=player.SteamID, MapGeneration=bhopGeneration, Course=bhopAdmission?.CourseRevisionId??0, Style=playerTimers[slot].currentStyle,
                 PositionString = positionString,
                 RotationString = rotationString,
                 SpeedString = speedString
@@ -1826,6 +1842,7 @@ namespace SharpTimer
 
         public void TpPlayerCP(CCSPlayerController player, CommandInfo command, int slot)
         {
+            if(!BhopCheckpointGate(player,false))return;
             if (ReplayCheck(player))
                 return;
 
@@ -1846,6 +1863,7 @@ namespace SharpTimer
             // Get the most recent checkpoint from the player's list
             PlayerCheckpoint lastCheckpoint = playerCheckpoints[slot][playerTimers[slot].CheckpointIndex];
 
+            if(!BhopCheckpointValid(player,lastCheckpoint))return;
             // Convert position and rotation strings to Vector_t and QAngle_t
             Vector_t position = Utils.ParseVector_t(lastCheckpoint.PositionString ?? "0 0 0");
             QAngle_t rotation = Utils.ParseQAngle_t(lastCheckpoint.RotationString ?? "0 0 0");
@@ -1872,6 +1890,7 @@ namespace SharpTimer
         [CommandHelper(whoCanExecute: CommandUsage.CLIENT_ONLY)]
         public void TpPreviousCP(CCSPlayerController? player, CommandInfo command)
         {
+            if(!IsAllowedPlayer(player)||!BhopCheckpointGate(player!,false))return;
             if (!IsAllowedPlayer(player) || cpEnabled == false)
                 return;
 
@@ -1916,6 +1935,7 @@ namespace SharpTimer
                 QAngle_t rotation = Utils.ParseQAngle_t(previousCheckpoint.RotationString ?? "0 0 0");
                 Vector_t speed = Utils.ParseVector_t(previousCheckpoint.SpeedString ?? "0 0 0");
 
+                if(!BhopCheckpointValid(player,previousCheckpoint))return;
                 // Teleport the player to the previous checkpoint, including the saved rotation
                 TeleportPlayerWithViewAngles(player, position, rotation, speed);
 
@@ -1931,6 +1951,7 @@ namespace SharpTimer
         [CommandHelper(whoCanExecute: CommandUsage.CLIENT_ONLY)]
         public void TpNextCP(CCSPlayerController? player, CommandInfo command)
         {
+            if(!IsAllowedPlayer(player)||!BhopCheckpointGate(player!,false))return;
             if (!IsAllowedPlayer(player) || cpEnabled == false)
                 return;
 
@@ -1974,6 +1995,7 @@ namespace SharpTimer
                 QAngle_t rotation = Utils.ParseQAngle_t(nextCheckpoint.RotationString ?? "0 0 0");
                 Vector_t speed = Utils.ParseVector_t(nextCheckpoint.SpeedString ?? "0 0 0");
 
+                if(!BhopCheckpointValid(player,nextCheckpoint))return;
                 // Teleport the player to the next checkpoint, including the saved rotation
                 TeleportPlayerWithViewAngles(player, position, rotation, speed);
 

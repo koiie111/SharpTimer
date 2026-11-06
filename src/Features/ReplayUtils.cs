@@ -28,6 +28,7 @@ namespace SharpTimer
     {
         private void ReplayUpdate(CCSPlayerController player, int timerTicks)
         {
+            if(BhopRecordsEnabled){BhopRecordFrame(player);return;}
             try
             {
                 if (!IsAllowedPlayer(player)) return;
@@ -114,6 +115,7 @@ namespace SharpTimer
 
         private void ReplayPlay(CCSPlayerController player)
         {
+            if(BhopRecordsEnabled)return;
             try
             {
                 int totalFrames = playerReplays[player.Slot].replayFrames.Count;
@@ -144,6 +146,7 @@ namespace SharpTimer
 
         private void OnRecordingStart(CCSPlayerController player, int bonusX = 0, int style = 0)
         {
+            if(BhopRecordsEnabled){BhopRecordStart(player);return;}
             try
             {
                 playerReplays.Remove(player.Slot);
@@ -240,18 +243,7 @@ namespace SharpTimer
 
                     foreach (var frame in indexedReplayFrames)
                     {
-                        writer.Write(frame.Frame!.Position!.X);
-                        writer.Write(frame.Frame.Position!.Y);
-                        writer.Write(frame.Frame.Position!.Z);
-                        writer.Write(frame.Frame.Rotation!.Pitch);
-                        writer.Write(frame.Frame.Rotation!.Yaw);
-                        writer.Write(frame.Frame.Rotation!.Roll);
-                        writer.Write(frame.Frame.Speed!.X);
-                        writer.Write(frame.Frame.Speed!.Y);
-                        writer.Write(frame.Frame.Speed!.Z);
-                        writer.Write((int)frame.Frame!.Buttons!);
-                        writer.Write((int)frame.Frame.Flags);
-                        writer.Write((int)frame.Frame.MoveType);
+                        WriteReplayFrame(writer,frame.Frame!);
                     }
                 }
                 catch (Exception ex)
@@ -259,6 +251,14 @@ namespace SharpTimer
                     Utils.LogError($"Error during serialization: {ex.Message}");
                 }
             });
+        }
+
+        // The v1 field writer is shared with bounded BHOP recording; bytes are unchanged.
+        private static void WriteReplayFrame(BinaryWriter writer,PlayerReplays.ReplayFrames frame)
+        {
+            new global::SharpTimer.Bhop.ReplaySample(frame.Position!.X,frame.Position.Y,frame.Position.Z,
+                frame.Rotation!.Pitch,frame.Rotation.Yaw,frame.Rotation.Roll,frame.Speed!.X,frame.Speed.Y,frame.Speed.Z,
+                (int)frame.Buttons.GetValueOrDefault(),(int)frame.Flags,(int)frame.MoveType).Write(writer);
         }
 
         public string SerializeFrameToBinaryString(List<IndexedReplayFrames> frames)
@@ -270,18 +270,7 @@ namespace SharpTimer
 
             foreach (var frame in frames)
             {
-                writer.Write(frame.Frame!.Position!.X);
-                writer.Write(frame.Frame.Position!.Y);
-                writer.Write(frame.Frame.Position!.Z);
-                writer.Write(frame.Frame.Rotation!.Pitch);
-                writer.Write(frame.Frame.Rotation!.Yaw);
-                writer.Write(frame.Frame.Rotation!.Roll);
-                writer.Write(frame.Frame.Speed!.X);
-                writer.Write(frame.Frame.Speed!.Y);
-                writer.Write(frame.Frame.Speed!.Z);
-                writer.Write((int)frame.Frame!.Buttons!);
-                writer.Write((int)frame.Frame.Flags);
-                writer.Write((int)frame.Frame.MoveType);
+                WriteReplayFrame(writer,frame.Frame!);
             }
 
             var memoryStream = (MemoryStream)stream;
@@ -492,6 +481,7 @@ namespace SharpTimer
 
         private async Task SpawnReplayBot()
         {
+            if(BhopRecordsEnabled)return;
             if (!await CheckSRReplay("x", 0, 0, GetModeName(defaultMode)))
             {
                 Utils.LogError("Replay check failed, not spawning bot.");

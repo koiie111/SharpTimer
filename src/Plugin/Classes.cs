@@ -132,6 +132,8 @@ namespace SharpTimer
 
     public class PlayerTimerInfo
     {
+        public global::SharpTimer.Bhop.AttemptState BhopAttempt { get; } = new();
+        public int BhopUiRevision { get; set; }
         public Guid BhopRunId { get; set; }
         public int BhopStyle { get; set; }
         public global::SharpTimer.Bhop.VerifiedRules? BhopRules { get; set; }
@@ -421,6 +423,10 @@ namespace SharpTimer
     // Checkpoints
     public class PlayerCheckpoint
     {
+        public ulong Owner { get; set; }
+        public int MapGeneration { get; set; }
+        public long Course { get; set; }
+        public int Style { get; set; }
         public string? PositionString { get; set; }
         public string? RotationString { get; set; }
         public string? SpeedString { get; set; }

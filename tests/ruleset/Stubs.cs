@@ -35,13 +35,23 @@ namespace SharpTimer
     public static class StEventSenderCapability { public static readonly ReviewSender Sender=new(); public static ReviewSender Get()=>Sender; }
     public sealed class PlayerTimerInfo
     {
-        public Guid BhopRunId; public global::SharpTimer.Bhop.VerifiedRules? BhopRules; public int BhopStyle,currentStyle,CurrentMapStage,CurrentMapCheckpoint;
+        public global::SharpTimer.Bhop.AttemptState BhopAttempt=new(); public Guid BhopRunId; public global::SharpTimer.Bhop.VerifiedRules? BhopRules; public int BhopStyle,currentStyle,CurrentMapStage,CurrentMapCheckpoint;
         public bool IsTimerBlocked,IsNoclip,IsTimerRunning,IsRecordingReplay;
     }
     public sealed class PlayerRecord { public string? SteamID,PlayerName,MapName; public int TimerTicks; public bool Replay; }
     public sealed class ReviewLocalizer { public string this[string key,params object[] args]=>key+":"+string.Join(",",args); }
     public partial class SharpTimer
     {
+        global::SharpTimer.Bhop.ReplayFiles? bhopReplayFiles;
+        readonly Dictionary<int,Guid> bhopReplayIds=new();
+        void InitializeBhopReplayFiles(){bhopReplayFiles=new(Path.Combine(Path.GetTempPath(),"bhop-ruleset-replays-"+Guid.NewGuid()));}
+        void InitializeBhopGameplay(){}
+        void BhopObservePlayer(CCSPlayerController p){}
+        void BhopPractice(CCSPlayerController p,string reason){playerTimers[p.Slot].BhopAttempt.Practice(reason);}
+        void BhopFinishReplay(int slot){}
+        void BhopRecordStart(CCSPlayerController p){}
+        void BhopClearReplays(){}
+
         public ReviewUtils Utils=new();
         public readonly Dictionary<int,CounterStrikeSharp.API.Core.CCSPlayerController> connectedPlayers=new();
         public readonly Dictionary<int,PlayerTimerInfo> playerTimers=new();
@@ -64,7 +74,7 @@ namespace SharpTimer
         public void Refresh()=>PollBhop();
         public bool AdmissionReady=>bhopAdmission is {Allowed:true}&&bhopOutbox?.CanStart==true;
         public void Pump()=>BhopPump();
-        public void Start(CounterStrikeSharp.API.Core.CCSPlayerController p,PlayerTimerInfo t)=>BhopStart(p,t,0);
+        public void Start(CounterStrikeSharp.API.Core.CCSPlayerController p,PlayerTimerInfo t){t.BhopAttempt.Restart();BhopStart(p,t,0);}
         public void Finish(CounterStrikeSharp.API.Core.CCSPlayerController p,PlayerTimerInfo t,int ticks)=>BhopFinish(p,t,ticks);
         public void Backlog(int count) { for(int i=0;i<count;i++)bhopMain.Enqueue(()=>{}); }
         public bool HasCommitStatus=>bhopStatuses.Any(s=>s.Item2=="committed");
@@ -116,6 +126,7 @@ namespace SharpTimer
 {
     public partial class SharpTimer
     {
+
         public bool useTriggers=false,useTriggersAndFakeZones,Box3DZones,useStageTriggers,useCheckpointTriggers,useCheckpointVerification=true;
         public string currentMapStartTrigger="trigger_startzone",currentMapEndTrigger="trigger_endzone";
         public FixVectorLeak.Vector_t currentMapStartC1=new(1,2,3),currentMapStartC2=new(2,3,4),currentMapEndC1=new(3,4,5),currentMapEndC2=new(4,5,6);

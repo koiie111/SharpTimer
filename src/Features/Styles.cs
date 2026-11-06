@@ -10,56 +10,16 @@ namespace SharpTimer
         public void setStyle(CCSPlayerController player, int style)
         {
             if (!BhopProfile.IsStyleAllowed(style)) return;
-            playerTimers[player.Slot].RespawnPos = "";
-            playerTimers[player.Slot].BonusRespawnPos = "";
-            AddTimer(0.1f, () =>
-            {
-                SetNormalStyle(player);
-                switch (style)
-                {
-                    case 0:
-                        SetNormalStyle(player);
-                        return;
-                    case 1:
-                        SetLowGravity(player);
-                        return;
-                    case 2:
-                        SetSideways(player);
-                        return;
-                    case 3:
-                        SetOnlyW(player);
-                        return;
-                    case 4:
-                        Set400Vel(player);
-                        return;
-                    case 5:
-                        SetHighGravity(player);
-                        return;
-                    case 6:
-                        SetOnlyA(player);
-                        return;
-                    case 7:
-                        SetOnlyD(player);
-                        return;
-                    case 8:
-                        SetOnlyS(player);
-                        return;
-                    case 9:
-                        SetHalfSideways(player);
-                        return;
-                    case 10:
-                        SetFastForward(player);
-                        return;
-                    case 11:
-                        SetParachute(player);
-                        return;
-                    case 12:
-                        SetTAS(player);
-                        return;
-                    default:
-                        return;
-                }
-            });
+            if (!IsAllowedPlayer(player)) return;
+            var t=playerTimers[player.Slot];
+            BhopPractice(player,"style_changed");
+            playerCheckpoints.Remove(player.Slot);
+            t.SetRespawnPos=null;t.SetRespawnAng=null;
+            SetNormalStyle(player);
+            if(style==2)SetSideways(player);
+            if(style==9)SetHalfSideways(player);
+            BhopRestart(player);
+            BhopSavePreferences(player);
         }
 
         public void SetNormalStyle(CCSPlayerController player)
@@ -71,12 +31,14 @@ namespace SharpTimer
 
         public void SetLowGravity(CCSPlayerController player)
         {
+            if (BhopRecordsEnabled) return;
             playerTimers[player.Slot].currentStyle = 1; // 1 = low-gravity
             Schema.SetSchemaValue(player!.Pawn.Value!.Handle, "CBaseEntity", "m_flActualGravityScale", 0.5f);
             playerTimers[player.Slot].changedStyle = true;
         }
         public void SetHighGravity(CCSPlayerController player)
         {
+            if (BhopRecordsEnabled) return;
             playerTimers[player.Slot].currentStyle = 5; // 5 = high-gravity
             Schema.SetSchemaValue(player!.Pawn.Value!.Handle, "CBaseEntity", "m_flActualGravityScale", 1.5f);
             playerTimers[player.Slot].changedStyle = true;
@@ -100,45 +62,53 @@ namespace SharpTimer
         }
         public void SetFastForward(CCSPlayerController player)
         {
+            if (BhopRecordsEnabled) return;
             playerTimers[player.Slot].currentStyle = 10; // 10 = fastforward
             playerTimers[player.Slot].changedStyle = true;
         }
 
         public void SetOnlyW(CCSPlayerController player)
         {
+            if (BhopRecordsEnabled) return;
             playerTimers[player.Slot].currentStyle = 3; // 3 = only w
             playerTimers[player.Slot].changedStyle = true;
         }
         public void SetOnlyA(CCSPlayerController player)
         {
+            if (BhopRecordsEnabled) return;
             playerTimers[player.Slot].currentStyle = 6; // 6 = only a
             playerTimers[player.Slot].changedStyle = true;
         }
         public void SetOnlyD(CCSPlayerController player)
         {
+            if (BhopRecordsEnabled) return;
             playerTimers[player.Slot].currentStyle = 7; // 7 = only d
             playerTimers[player.Slot].changedStyle = true;
         }
         public void SetOnlyS(CCSPlayerController player)
         {
+            if (BhopRecordsEnabled) return;
             playerTimers[player.Slot].currentStyle = 8; // 8 = only s
             playerTimers[player.Slot].changedStyle = true;
         }
 
         public void Set400Vel(CCSPlayerController player)
         {
+            if (BhopRecordsEnabled) return;
             playerTimers[player.Slot].currentStyle = 4; // 4 = 400vel
             playerTimers[player.Slot].changedStyle = true;
         }
         
         public void SetParachute(CCSPlayerController player)
         {
+            if (BhopRecordsEnabled) return;
             playerTimers[player.Slot].currentStyle = 11; // 11 = parachute
             playerTimers[player.Slot].changedStyle = true;
         }
         
         public void SetTAS(CCSPlayerController player)
         {
+            if (BhopRecordsEnabled) return;
             playerTimers[player.Slot].currentStyle = 12; // 12 = TAS
             playerTimers[player.Slot].changedStyle = true;
         }

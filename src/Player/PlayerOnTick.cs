@@ -28,6 +28,7 @@ namespace SharpTimer
             try
             {
                 BhopCheckContext();
+                BhopReplayTick();
                 int currentTick = Server.TickCount;
 
                 UpdateGameRestartFlag();
@@ -63,6 +64,7 @@ namespace SharpTimer
                             continue;
                         }
 
+                        BhopObservePlayer(player);
                         var playerPawn = player.PlayerPawn?.Value;
                         if (playerPawn == null) continue;
 
@@ -286,7 +288,8 @@ namespace SharpTimer
                         else playerTimer.TicksInAir = 0;
 
                         // replays
-                        if (enableReplays)
+                        if(BhopRecordsEnabled&&playerTimer.IsTimerRunning&&playerTimer.IsRecordingReplay&&!isTimerBlocked)BhopRecordFrame(player);
+                        if (enableReplays&&!BhopRecordsEnabled)
                         {
                             int timerTicks = playerTimer.TimerTicks;
                             if (!playerTimer.IsReplaying && (timerTicks > 0 || playerTimer.BonusTimerTicks > 0) && playerTimer.IsRecordingReplay && !isTimerBlocked)
@@ -375,6 +378,8 @@ namespace SharpTimer
                             ? $" <font class='horizontal-center' color='red'>◉ REPLAY {Utils.FormatTime(playerReplays[player.Slot].CurrentPlaybackFrame)}</font> " +
                             $"<br>"
                             : "";
+
+            if(playerTimer.BhopAttempt.Mode==global::SharpTimer.Bhop.AttemptMode.Practice)timerLine="<font color='orange'>ТРЕНИРОВКА — без рекордов (!r для старта)</font><br>"+timerLine;
 
             string veloLine =
                 $" {(playerTimer.IsTester ? playerTimer.TesterSmolGif : "")}" +

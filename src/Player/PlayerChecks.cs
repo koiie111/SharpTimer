@@ -242,6 +242,7 @@ namespace SharpTimer
 
         public bool CanCheckpoint(CCSPlayerController? player)
         {
+            if(BhopRecordsEnabled)return true;
             if (cpOnlyWhenTimerStopped == true && playerTimers[player!.Slot].IsTimerBlocked == false)
             {
                 if (playerTimers[player.Slot].currentStyle == 12)

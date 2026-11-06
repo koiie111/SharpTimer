@@ -28,9 +28,9 @@ plugin.SeedCvars();
 Utilities.Triggers.Add(new CBaseTrigger());
 var player = new CCSPlayerController(); var timer = new PlayerTimerInfo();
 plugin.connectedPlayers[player.Slot] = player; plugin.playerTimers[player.Slot] = timer;
-async Task Until(Func<bool> condition, string message, bool pump = true)
+async Task Until(Func<bool> condition, string message, bool pump = true, bool refresh = false)
 {
-    for (int i=0;i<500;i++) { if (pump) plugin.Pump(); if (condition()) return; await Task.Delay(20); }
+    for (int i=0;i<500;i++) { if (pump) plugin.Pump(); if (condition()) return; if(refresh)plugin.Refresh(); await Task.Delay(20); }
     throw new Exception("timeout: " + message);
 }
 try
@@ -48,7 +48,9 @@ try
     // Only synthetic 9001 in this disposable container is temporarily certified.
     // B0 registry and real course revision remain untouched/closed.
     await Exec($"UPDATE bhop_maps SET workshop_id='3070665979',enabled=1 WHERE id=9001; UPDATE bhop_course_revisions SET content_hash='{loaded.ContentHash}',physics_hash='{loaded.PhysicsHash}',zones_hash='{loaded.ZonesHash}',verified=1 WHERE id=9001; DELETE FROM bhop_admission WHERE course_revision_id=9001; INSERT INTO bhop_admission VALUES(9001,1,1); UPDATE bhop_state SET ranked_pause=0 WHERE id=1;");
-    await Until(() => plugin.AdmissionReady, "storage ready");
+    // Native timer callbacks are stubs: explicitly poll after the fixture update,
+    // rather than racing the one startup GetAdmission query against that update.
+    await Until(() => plugin.AdmissionReady, "storage ready",refresh:true);
     var dbRules=await new RecordStore(connection).GetAdmission(Server.MapName,DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
     Check(dbRules?.WorkshopId==canonical.WorkshopId && dbRules.ContentHash==canonical.ContentHash, "admission reads Workshop/content pins from DB");
     plugin.SetAdmission(dbRules);

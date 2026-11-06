@@ -62,3 +62,5 @@ public sealed record Admission(long CourseRevisionId, long MapId, string MapName
     string ZonesHash, long TickIntervalNs, long Revision, bool Allowed, string WorkshopId = "", string ContentHash = "");
 public sealed record BhopStorageState(string State, int PendingLocal, long Queued, long OldestAgeMs,
     long FreeBytes, long? LastSuccessUtcMs, bool RankedStartAllowed);
+
+public sealed record PlayerPoints(string SteamId64,long Points,long? UpdatedAtUtcMs,bool Pending);

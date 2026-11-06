@@ -32,10 +32,13 @@ public partial class SharpTimer
         Channel.CreateBounded<(BhopRunCompletedV1,ContentSeal?,string)>(new BoundedChannelOptions(256)
         {SingleReader=true,FullMode=BoundedChannelFullMode.Wait});
     int bhopVerifying;
-    bool BhopCanStart => bhopOutbox?.CanStart==true && Volatile.Read(ref bhopVerifying)+(bhopOutbox?.PendingLocal??0)<224;
+    string BhopStorageHealth=>bhopReplayFiles==null?"replay_storage_unconfigured":!bhopReplayFiles.Healthy?"replay_storage_error":bhopOutbox?.Health??"storage_unconfigured";
+    bool BhopCanStart => bhopReplayFiles?.Healthy==true && bhopOutbox?.CanStart==true && Volatile.Read(ref bhopVerifying)+(bhopOutbox?.PendingLocal??0)<224;
     bool BhopRankedAccepted => Environment.GetEnvironmentVariable("BHOP_RANKED_ACCEPTED")=="true";
     void InitializeBhop()
     {
+        InitializeBhopReplayFiles();
+        InitializeBhopGameplay();
         InitializeBhopContext();
         _=Task.Run(async()=>
         {
@@ -97,6 +100,7 @@ public partial class SharpTimer
     }
     void BhopMapChanged()
     {
+        BhopClearReplays();
         bhopGeneration++;bhopAdmission=null;bhopAdmissionFetched=0;bhopReading.Clear();
         bhopLoadedRules=null;bhopLoadedContent=null;bhopLoadedWorkshop="";bhopSpawnMap="";
         foreach(var timer in playerTimers.Values)timer.BhopRules=null;
@@ -104,7 +108,7 @@ public partial class SharpTimer
     }
     void BhopPump()
     {
-        var health=bhopOutbox?.Health??"storage_unconfigured";
+        var health=BhopStorageHealth;
         if(health!=bhopLastHealth)
         {bhopLastHealth=health;Utils.LogError($"BHOP storage={health}; queued={bhopOutbox?.QueueLength??0}; oldest_ms={bhopOutbox?.OldestAgeMs??0}");}
         for(int i=0;i<32&&bhopMain.TryDequeue(out var action);i++)action();
@@ -130,32 +134,42 @@ public partial class SharpTimer
     }
     void BhopStart(CCSPlayerController player,PlayerTimerInfo timer,int bonus)
     {
+        BhopObservePlayer(player);
         BhopCheckContext();
         timer.BhopRunId=Guid.NewGuid();timer.BhopRules=null;timer.BhopStyle=timer.currentStyle;
         var a=bhopAdmission;var now=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-        if(bonus==0&&!timer.IsTimerBlocked&&!timer.IsNoclip&&BhopRankedAccepted&&a is {Allowed:true}&&a.MapName==Server.MapName&&
+        if(timer.BhopAttempt.Armed&&BhopProfile.IsStyleAllowed(timer.currentStyle)&&bonus==0&&!timer.IsTimerBlocked&&!timer.IsNoclip&&BhopRankedAccepted&&a is {Allowed:true}&&a.MapName==Server.MapName&&
             now-bhopAdmissionFetched<=15000&&BhopCanStart&&
             bhopRulesReason=="verified"&&bhopLoadedRules!=null)timer.BhopRules=new(a,bhopLoadedRules);
-        else Utils.PrintToChat(player,$"BHOP: training — no record ({bhopRulesReason}; {bhopOutbox?.Health??"storage_unconfigured"}; ranked approval required)");
+        else Utils.PrintToChat(player,$"BHOP: training — no record ({bhopRulesReason}; {BhopStorageHealth}; ranked approval required)");
+        timer.BhopAttempt.Start(timer.BhopRules!=null);
+        BhopRecordStart(player);
     }
     void BhopFinish(CCSPlayerController player,PlayerTimerInfo timer,int ticks)
     {
+        BhopObservePlayer(player);
         BhopCheckContext();
         var rules=timer.BhopRules;
         var a=rules?.Admission;
-        if(a==null||timer.IsTimerBlocked||timer.IsNoclip||a.MapName!=Server.MapName||timer.currentStyle!=timer.BhopStyle)
+        if(!timer.BhopAttempt.Finish()||a==null||timer.IsTimerBlocked||timer.IsNoclip||a.MapName!=Server.MapName||timer.currentStyle!=timer.BhopStyle)
         {
+            BhopPractice(player,"invalid_finish");
             timer.BhopRules=null;timer.IsTimerRunning=false;timer.IsRecordingReplay=false;
             Utils.PrintToChat(player,"BHOP: training finish — no record");return;
         }
         if(!int.TryParse(Environment.GetEnvironmentVariable("BHOP_SERVER_ID"),out var server)||server<=0)
         {
+            BhopPractice(player,"invalid_finish");
             timer.BhopRules=null;timer.IsTimerRunning=false;timer.IsRecordingReplay=false;
             Utils.PrintToChat(player,"BHOP: storage_error:server_id");return;
         }
+        BhopFinishReplay(player.Slot);
+        var replayId=bhopReplayIds.GetValueOrDefault(player.Slot);
+        var replayState=replayId==Guid.Empty?"missing":"pending";
+        if(replayId==Guid.Empty)replayId=Guid.NewGuid();
         var run=new BhopRunCompletedV1(timer.BhopRunId,server,player.SteamID.ToString(),BhopRunCompletedV1.CleanName(player.PlayerName),
             a.MapId,a.CourseRevisionId,"main",timer.currentStyle,ticks,rules!.Loaded.TickIntervalNs,DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
-            rules.Loaded.PhysicsHash,rules.Loaded.ZonesHash,$"stage={timer.CurrentMapStage};checkpoint={timer.CurrentMapCheckpoint}");
+            rules.Loaded.PhysicsHash,rules.Loaded.ZonesHash,$"stage={timer.CurrentMapStage};checkpoint={timer.CurrentMapCheckpoint}",replayId,replayState);
         timer.BhopRules=null;timer.IsTimerRunning=false;timer.IsRecordingReplay=false;
         // Snapshot is complete before enqueue and before any await/disconnect. No native data escapes.
         var seal=bhopLoadedContent;
@@ -171,11 +185,13 @@ public partial class SharpTimer
         }
     }
     public event Action<BhopRunCompletedV1>? BhopRunCompleted;
-    public BhopStorageState BhopStorage => new(bhopOutbox?.Health??"storage_unconfigured",Volatile.Read(ref bhopVerifying)+(bhopOutbox?.PendingLocal??0),
+    public BhopStorageState BhopStorage => new(BhopStorageHealth,Volatile.Read(ref bhopVerifying)+(bhopOutbox?.PendingLocal??0),
         bhopOutbox?.QueueLength??0,bhopOutbox?.OldestAgeMs??0,bhopOutbox?.FreeBytes??0,bhopOutbox?.LastSuccessMs,
         BhopRankedAccepted&&bhopRulesReason=="verified"&&bhopAdmission is {Allowed:true}&&DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()-bhopAdmissionFetched<=15000&&BhopCanStart);
     public async Task<LeaderboardPage> ReadBhop(LeaderboardRequest request)
         => bhopReader==null?throw new StorageException("storage_unconfigured"):await bhopReader.Read(request);
+    public async Task<SharpTimerAPI.Bhop.PlayerPoints> ReadBhopPoints(string steam,long now)
+        => bhopStore==null?throw new StorageException("storage_unconfigured"):await bhopStore.ReadPoints(steam,now);
     async Task<LeaderboardPage> BhopPage(string map,int style,string period="all",string? self=null,int offset=0,int limit=100)
     {
         if(bhopStore==null)throw new StorageException("storage_unconfigured");
@@ -194,8 +210,8 @@ public partial class SharpTimer
         var requestId=Guid.NewGuid();bhopReading[slot]=requestId;string map=Server.MapName;int style=timer.currentStyle;
         _=Task.Run(async()=>
         {
-            LeaderboardPage? page=null;
-            try{page=await BhopPage(map,style,period,steam.ToString(),limit:10);}catch{}
+            LeaderboardPage? page=null;SharpTimerAPI.Bhop.PlayerPoints? points=null;
+            try{page=await BhopPage(map,style,period,steam.ToString(),limit:10);points=await ReadBhopPoints(steam.ToString(),DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());}catch{}
             bhopMain.Enqueue(()=>
             {
                 if(bhopReading.TryGetValue(slot,out var pendingRequest)&&pendingRequest==requestId)bhopReading.Remove(slot);
@@ -204,7 +220,8 @@ public partial class SharpTimer
                 if(page==null){Utils.PrintToChat(p,"BHOP: leaderboard unavailable / pending");return;}
                 Utils.PrintToChat(p,$"BHOP {period} ({map}, style {style}){(page.Stale?" — stale":"")}; as_of={page.Query.AsOfUtcMs}");
                 foreach(var r in page.Rows)Utils.PrintToChat(p,$"#{r.Place} {r.PlayerName} — {r.FormattedTime}");
-                Utils.PrintToChat(p,$"Total: {page.Total}; self: {page.Self?.Place.ToString()??"—"}");
+                Utils.PrintToChat(p,$"Total: {page.Total}; self: {page.Self?.Place.ToString()??"—"}; PB: {page.Self?.FormattedTime??"—"}");
+                if(points!=null)Utils.PrintToChat(p,$"BHOP очки: {points.Points}; updated_at={points.UpdatedAtUtcMs}; {(points.Pending?"ожидает пересчёта":"актуальны")}");
             });
         });
     }
@@ -238,4 +255,5 @@ public sealed class BhopCapability(SharpTimer plugin):ISharpTimerBhop
     {add=>plugin.BhopRunCompleted+=value;remove=>plugin.BhopRunCompleted-=value;}
     public Task<LeaderboardPage> Read(LeaderboardRequest request)=>plugin.ReadBhop(request);
     public BhopStorageState Storage=>plugin.BhopStorage;
+    public Task<SharpTimerAPI.Bhop.PlayerPoints> ReadPoints(string steamId64,long asOfUtcMs)=>plugin.ReadBhopPoints(steamId64,asOfUtcMs);
 }

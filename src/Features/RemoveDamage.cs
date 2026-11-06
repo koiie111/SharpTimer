@@ -22,7 +22,7 @@ namespace SharpTimer
     {
         private HookResult OnPlayerTakeDamagePre(CCSPlayerPawn player, CTakeDamageInfo info)
         {
-            if (!disableDamage)
+            if (!BhopRecordsEnabled && !disableDamage)
                 return HookResult.Continue;
 
             if (player == null || !player.IsValid)

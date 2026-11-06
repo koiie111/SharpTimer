@@ -313,6 +313,7 @@ namespace SharpTimer
                     return HookResult.Continue;
                 }
 
+                BhopMapTeleport(player);
                 return HookResult.Continue;
             }
             catch (Exception ex)

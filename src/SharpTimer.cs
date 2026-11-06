@@ -123,6 +123,7 @@ public partial class SharpTimer : BasePlugin
         InitializeBhop();
         EnsureConfigFilesExist();
         Server.ExecuteCommand($"execifexists SharpTimer/config.cfg");
+        Server.ExecuteCommand("execifexists SharpTimer/bhop-b2.cfg");
 
         CheckMissingFakeConvars();
 
@@ -156,7 +157,7 @@ public partial class SharpTimer : BasePlugin
             Utils.LogError($"SnapBaseAngles bind failed. Signature is likely outdated. Check for the latest stgamedata.json file on GitHub. Teleport view angles will not snap until updated.");
         }
 
-        if (disableDamage)
+        if (BhopRecordsEnabled || disableDamage)
             RegisterListener<Listeners.OnPlayerTakeDamagePre>(OnPlayerTakeDamagePre);
 
         RegisterListener<Listeners.OnMapStart>(OnMapStartHandler);
@@ -188,13 +189,14 @@ public partial class SharpTimer : BasePlugin
 
     public override void Unload(bool hotReload)
     {
+        BhopClearReplays();
         bhopStop.Cancel();
         bhopContent?.Dispose();
         if (bhopOutbox != null) bhopOutbox.DisposeAsync().AsTask().GetAwaiter().GetResult();
         if (isLinux)
             RunCommand?.Unhook(OnRunCommandPre, HookMode.Pre);
 
-        if (disableDamage)
+        if (BhopRecordsEnabled || disableDamage)
             RemoveListener<Listeners.OnPlayerTakeDamagePre>(OnPlayerTakeDamagePre);
 
         RemoveListener<Listeners.OnMapStart>(OnMapStartHandler);
@@ -369,6 +371,7 @@ public partial class SharpTimer : BasePlugin
         if (pawn == null || !pawn.IsValid)
             return;
 
+        BhopPractice(player,"plugin_teleport");
         pawn.Teleport(position, angles, velocity);
         SnapBaseAngles.Snap(pawn, angles);
     }

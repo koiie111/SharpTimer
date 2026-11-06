@@ -10,4 +10,6 @@ public interface ISharpTimerBhop
     event Action<BhopRunCompletedV1>? RunCompleted;
     Task<LeaderboardPage> Read(LeaderboardRequest request);
     BhopStorageState Storage { get; }
+    Task<PlayerPoints> ReadPoints(string steamId64,long asOfUtcMs)
+        => Task.FromException<PlayerPoints>(new NotSupportedException("gameplay_unavailable"));
 }
