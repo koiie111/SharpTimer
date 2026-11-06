@@ -68,6 +68,11 @@ namespace SharpTimer
                         var playerPawn = player.PlayerPawn?.Value;
                         if (playerPawn == null) continue;
 
+                        // Respawns replace the pawn and its embedded movement services.
+                        // Never write LegacyJump/DuckSpeed through the connection-time pointer.
+                        playerTimer.MovementService = playerPawn.MovementServices?.As<CCSPlayer_MovementServices>();
+                        if (playerTimer.MovementService == null) continue;
+
                         PlayerButtons? playerButtons = player.Buttons;
                         Vector_t playerSpeed = playerPawn.AbsVelocity.ToVector_t();
                         bool isTimerBlocked = playerTimer.IsTimerBlocked;
