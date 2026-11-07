@@ -485,7 +485,9 @@ public partial class SharpTimer : BasePlugin
     private HookResult EventRoundStart(EventRoundStart @event, GameEventInfo @eventInfo)
     {
         //fck this shit game, entities doesnt seem to spawn so logs get confusing af
-        if (Utils.PlayersCount() <= 0)
+        // BHOP needs its course geometry before the first player can start a
+        // ranked attempt (and before the replay bot can become usable).
+        if (!BhopRecordsEnabled && Utils.PlayersCount() <= 0)
             return HookResult.Continue;
 
         ClearMapData();

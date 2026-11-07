@@ -42,6 +42,14 @@ public partial class SharpTimer
                         else
                             Utils.LogError("MapExec Error: file name returned null");
                     }
+                    // Empty BHOP servers may not emit round_start until a human
+                    // joins. Prepare course zones after queued config commands.
+                    if (BhopRecordsEnabled) Server.NextFrame(() =>
+                    {
+                        if (Server.MapName != mapName) return;
+                        ClearMapData();
+                        LoadMapData(mapName);
+                    });
                 }, TimerFlags.STOP_ON_MAPCHANGE);
 
                 if (removeCrouchFatigueEnabled == true) Server.ExecuteCommand("sv_timebetweenducks 0");
