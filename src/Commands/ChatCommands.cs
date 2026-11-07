@@ -435,15 +435,16 @@ namespace SharpTimer
         [CommandHelper(whoCanExecute: CommandUsage.CLIENT_ONLY)]
         public void SpecCommand(CCSPlayerController? player, CommandInfo command)
         {
-            if (!IsAllowedPlayer(player))
+            // Spectators and dead players must be able to return through the same command.
+            if (player is not { IsValid: true, IsBot: false } ||
+                !connectedPlayers.ContainsKey(player.Slot) || !playerTimers.ContainsKey(player.Slot))
                 return;
 
             if (player!.Team == CsTeam.Spectator)
             {
                 player.ChangeTeam(CsTeam.CounterTerrorist);
                 player.Respawn();
-                player.CommitSuicide(false, true);
-                player.ChangeTeam(CsTeam.CounterTerrorist);
+                Utils.PrintToChat(player, "Вы вернулись в игру. !r — новый старт.");
             }
             else if (player.Team != CsTeam.Spectator)
             {

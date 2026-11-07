@@ -118,7 +118,7 @@ public partial class SharpTimer
         AddCommand("css_practice","BHOP тренировка",(p,c)=>{if(IsAllowedPlayer(p)){BhopPractice(p!,"practice");Utils.PrintToChat(p!,"BHOP: тренировка; !cp / !tp / !noclip, !r — новый старт");}});
         AddCommand("css_helpbhop","BHOP помощь",(p,c)=>{
             if(p==null)return;
-            Utils.PrintToChat(p,"BHOP: !r / !restart — старт; !style auto|sw|hsw; SW/HSW используют ограничения направлений SharpTimer");
+            Utils.PrintToChat(p,"BHOP: !r / !restart — старт; !style auto|sw|hsw; SW: W/S; HSW: W/S вместе с A/D");
             Utils.PrintToChat(p,"!top / !weekly / !rank / !pb; !practice / !cp / !tp / !noclip (без рекордов, до !r)");
             Utils.PrintToChat(p,"!replay all|weekly|pb|recent [1..10]; !stopreplay; !hud / !hide; !bhop — меню");
         });
