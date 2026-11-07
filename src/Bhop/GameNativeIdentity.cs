@@ -1,11 +1,15 @@
 using CounterStrikeSharp.API.Core;
-using CounterStrikeSharp.API.Modules.Memory.DynamicFunctions;
+using CounterStrikeSharp.API;
+using CounterStrikeSharp.API.Modules.Memory;
+using System.Runtime.InteropServices;
 
 namespace SharpTimer;
 
 public partial class SharpTimer
 {
-    MemoryFunctionWithReturn<ulong>? bhopNativeGetAddon;
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    delegate ulong LoadedAddonReader();
+    LoadedAddonReader? bhopNativeGetAddon;
     bool bhopNativeGetAddonBound;
 
     ulong? BhopReadNativeAddon()
@@ -21,7 +25,14 @@ public partial class SharpTimer
                 // ABI: Source2ZE/MultiAddonManager v1.7.3 src/multiaddonmanager.cpp.
                 // Pattern: untrustedmodders/plugify-plugin-s2sdk assets/gamedata.jsonc,
                 // ScriptGetAddon; checked unique on the pinned build before deployment.
-                bhopNativeGetAddon = new(GameData.GetSignature("BhopGetLoadedAddon"));
+                // MAM already detours the first bytes. The unchanged body starts
+                // 17 bytes after entry (verified on the pinned Linux binary).
+                var body = NativeAPI.FindSignature(Addresses.ServerPath, GameData.GetSignature("BhopGetLoadedAddonBody"));
+                if (body == IntPtr.Zero) return null;
+                var entry = body - 17;
+                var first = Marshal.ReadByte(entry);
+                if (first != 0x55 && first != 0xE9 && first != 0xFF) return null;
+                bhopNativeGetAddon = Marshal.GetDelegateForFunctionPointer<LoadedAddonReader>(entry);
             }
             return bhopNativeGetAddon?.Invoke();
         }
