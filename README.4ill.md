@@ -93,3 +93,10 @@ ReplayPlayback to a test bot: 400 WALK, 200 OBSERVER, 200 duck samples, exact po
 This verifies native playback binding; it does not claim a genuine finish, PB,
 weekly/non-PB selection or the 24-player acceptance matrix. Synthetic smoke files
 never enter the public run journal or replay catalog.
+
+
+Launch maintenance 07.11.2026: normal style initialization uses the validated
+PlayerPawn handle instead of the generic Pawn alias during connect/spawn.
+Absent optional Discord config is skipped; existing invalid config still reports
+its parse/load failure. Owner authorized ranked and VIP/month opening and waived
+24-real-player load acceptance. No synthetic runs are public launch records.

@@ -24,9 +24,13 @@ namespace SharpTimer
 
         public void SetNormalStyle(CCSPlayerController player)
         {
-            playerTimers[player.Slot].currentStyle = 0; // reset currentStyle
-            playerTimers[player.Slot].changedStyle = true;
-            Schema.SetSchemaValue(player!.Pawn.Value!.Handle, "CBaseEntity", "m_flActualGravityScale", 1f);
+            // The generic Pawn handle can still be absent during connect/spawn.
+            // Use the same valid CS player pawn as the connection handler.
+            if (!playerTimers.TryGetValue(player.Slot, out var timer) ||
+                player.PlayerPawn.Value is not { IsValid: true } pawn) return;
+            timer.currentStyle = 0;
+            timer.changedStyle = true;
+            Schema.SetSchemaValue(pawn.Handle, "CBaseEntity", "m_flActualGravityScale", 1f);
         }
 
         public void SetLowGravity(CCSPlayerController player)

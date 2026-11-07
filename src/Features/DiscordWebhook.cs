@@ -27,6 +27,8 @@ namespace SharpTimer
         {
             try
             {
+                // Discord is optional; an unconfigured installation has no file.
+                if (!File.Exists(discordURLpath)) return;
                 using JsonDocument? jsonConfig = await Utils.LoadJson(discordURLpath)!;
                 if (jsonConfig != null)
                 {
