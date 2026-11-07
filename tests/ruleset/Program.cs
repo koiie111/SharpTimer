@@ -117,8 +117,8 @@ try
         foreach(var (name,change,restore) in negatives) {
             plugin.Restart(player);change();plugin.RawStart(player,timer);var id=timer.BhopRunId;deniedIds.Add(id);
             Check(timer.BhopRules==null&&!timer.BhopAttempt.Armed&&timer.BhopAttempt.Reason!="new_start_required",$"{style}/{steam} {name} start rejects with reason");
-            restore();plugin.RawStart(player,timer);deniedIds.Add(timer.BhopRunId);plugin.Finish(player,timer,110);
-            Check(!timer.BhopAttempt.Armed&&timer.BhopRules==null,name+" restore/new start cannot rearm rejected start");
+            restore();plugin.ObservePawn(player);plugin.Finish(player,timer,110);
+            Check(!timer.BhopAttempt.Armed&&timer.BhopRules==null,name+" restore without a fresh start cannot rearm rejected start");
 
             plugin.Start(player,timer);Check(timer.BhopRules!=null,name+" tick begins admitted");deniedIds.Add(timer.BhopRunId);
             change();plugin.ObservePawn(player);string reason=timer.BhopAttempt.Reason;restore();plugin.ObservePawn(player);
@@ -127,7 +127,7 @@ try
 
             plugin.Start(player,timer);deniedIds.Add(timer.BhopRunId);change();plugin.Finish(player,timer,112);restore();
             Check(timer.BhopRules==null&&!timer.BhopAttempt.Armed,name+" finish independently rejects without tick");
-            plugin.RawStart(player,timer);deniedIds.Add(timer.BhopRunId);plugin.Finish(player,timer,113);
+            plugin.ObservePawn(player);plugin.Finish(player,timer,113);
             Check(timer.BhopRules==null&&!timer.BhopAttempt.Armed,name+" finish restore cannot revive old attempt");
 
             plugin.Start(player,timer);deniedIds.Add(timer.BhopRunId);change();plugin.Restart(player);
@@ -138,7 +138,9 @@ try
             // Another writer/map output still changing the pawn at restart cannot be blessed.
             plugin.DuringRestartTeleport=change;plugin.Restart(player);plugin.DuringRestartTeleport=null;
             Check(!timer.BhopAttempt.Armed,name+" post-teleport restart rechecks physics");
-            restore();plugin.RawStart(player,timer);deniedIds.Add(timer.BhopRunId);plugin.Finish(player,timer,115);
+            restore();plugin.ObservePawn(player);plugin.Finish(player,timer,115);
+            plugin.RawStart(player,timer);
+            Check(timer.BhopRules!=null&&timer.BhopAttempt.Armed,name+" fresh start zone departure re-arms records automatically");
         }
         foreach(var move in new[]{MoveType_t.MOVETYPE_WALK,MoveType_t.MOVETYPE_LADDER})
             foreach(var actual in new[]{MoveType_t.MOVETYPE_WALK,MoveType_t.MOVETYPE_LADDER}) {

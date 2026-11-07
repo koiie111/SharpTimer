@@ -25,6 +25,17 @@ foreach(var why in new[]{"cp","tp","noclip","external_teleport","style_changed"}
     state.Restart();Check(state.Start(true),why+" safe new start re-arms");
 }
 Check(!state.Start(false)&&!state.Finish(),"closed ranked never finishes valid");
+state=new AttemptState();state.PrepareStart();Check(state.Start(true)&&state.Finish(),"default start records without a restart command");
+foreach(var why in new[]{"external_teleport","pawn_physics_unknown","invalid_finish"}) {
+    state.Practice(why);Check(!state.Finish(),why+" cannot finish cancelled attempt");
+    state.PrepareStart();Check(state.Start(true)&&state.Finish(),why+" fresh start returns to records by default");
+}
+foreach(var why in new[]{"practice","noclip","checkpoint_save","checkpoint_load","teleport_end"}) {
+    state.Restart();state.Practice(why);state.Practice("external_teleport");state.PrepareStart();
+    Check(state.PracticeSelected&&!state.Start(true)&&!state.Finish(),why+" stays practice across fresh starts and observer failures");
+    state.Restart();state.PrepareStart();Check(!state.PracticeSelected&&state.Start(true),why+" restart returns to records");
+}
+state.Practice("pawn_physics_unknown");state.PrepareStart();Check(!state.Start(false)&&!state.Finish(),"automatic new start cannot bypass closed ranked admission");
 foreach(var input in new[]{"0","auto","2","sw","9","hsw"})Check(BhopProfile.TryParseStyle(input,out _),"allowed style "+input);
 foreach(var input in new[]{"1","12","-1","2147483648","unknown"})Check(!BhopProfile.TryParseStyle(input,out _),"unknown style rejected "+input);
 var p=new CCSPlayerController();var native=new NativeAdapter();var t=new NativeTimer();native.playerTimers[p.Slot]=t;
@@ -107,6 +118,7 @@ Check(queue.References.Count()==2,"one pending request per player replaces selec
 Check(queue.Next()?.Entry==longRecords[2]&&queue.References.Count()==2,"playing retains reference");queue.Cancel("b");Check(queue.References.Count()==1,"cancel own pending keeps playing");queue.Clear();Check(!queue.References.Any(),"map change clears queue and playing");
 
 }
+if(args.Contains("--offline-only")){Console.WriteLine($"PASS {checks} B2 offline checks; no database or live server");return;}
 var connection=Environment.GetEnvironmentVariable("BHOP_TEST_CONNECTION")??throw new Exception("disposable fixture required");
 async Task Exec(string sql){await using var c=new MySqlConnection(connection);await c.OpenAsync();using var cmd=new MySqlCommand(sql,c);await cmd.ExecuteNonQueryAsync();}
 async Task<long> Scalar(string sql){await using var c=new MySqlConnection(connection);await c.OpenAsync();using var cmd=new MySqlCommand(sql,c);return Convert.ToInt64(await cmd.ExecuteScalarAsync());}

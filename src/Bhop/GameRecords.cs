@@ -141,13 +141,16 @@ public partial class SharpTimer
     {
         bool pawnValid=BhopObservePlayer(player);
         BhopCheckContext();
+        if(pawnValid)timer.BhopAttempt.PrepareStart();
         if(bhopViews.TryGetValue(player.Slot,out var hud))hud.State.Start();
         timer.BhopRunId=Guid.NewGuid();timer.BhopRules=null;timer.BhopStyle=timer.currentStyle;
         var a=bhopAdmission;var now=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
         if(pawnValid&&timer.BhopAttempt.Armed&&BhopProfile.IsStyleAllowed(timer.currentStyle)&&bonus==0&&!timer.IsTimerBlocked&&!timer.IsNoclip&&BhopRankedAccepted&&a is {Allowed:true}&&a.MapName==Server.MapName&&
             now-bhopAdmissionFetched<=15000&&BhopCanStart&&
             bhopRulesReason=="verified"&&bhopLoadedRules!=null)timer.BhopRules=new(a,bhopLoadedRules);
-        else Utils.PrintToChat(player,"BHOP: тренировка — без рекорда. Зачёт сейчас недоступен");
+        else Utils.PrintToChat(player,timer.BhopAttempt.PracticeSelected
+            ? "BHOP: тренировка — без рекорда; !r — вернуться к рекордам"
+            : "BHOP: попытка вне зачёта. Условия для записи рекорда не подтверждены");
         timer.BhopAttempt.Start(timer.BhopRules!=null);
         BhopRecordStart(player);
     }

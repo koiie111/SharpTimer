@@ -44,6 +44,7 @@ namespace SharpTimer
     public partial class SharpTimer
     {
         global::SharpTimer.Bhop.ReplayFiles? bhopReplayFiles;
+        bool BhopReplayBotReady=>true; // Native bot binding is covered by tests/botnav.
         readonly Dictionary<int,Guid> bhopReplayIds=new();
         void InitializeBhopReplayFiles(){bhopReplayFiles=new(Path.Combine(Path.GetTempPath(),"bhop-ruleset-replays-"+Guid.NewGuid()));}
         bool bhopGameplayReady;

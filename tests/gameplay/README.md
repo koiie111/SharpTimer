@@ -1,5 +1,10 @@
 # B2 offline self-check
 
+`dotnet run --project tests/gameplay/Gameplay.csproj -c Release -- --offline-only`
+runs the state, native observer and local replay checks without a database.
+Fresh start-zone departures default to ranked attempts; explicit practice/tools
+remain latched until restart. Restoring physics in flight cannot revive a run.
+
 Requires only the verified disposable MySQL fixture described in the site repo's
 `plans/bhop/records/README.md`, plus B2 standalone SQL and additional B2 grants.
 Never use a live database. Guards require the B1 marker and exclusively test-*
