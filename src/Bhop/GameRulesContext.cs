@@ -12,6 +12,7 @@ public partial class SharpTimer
     ContentSeal? bhopLoadedContent;
     string bhopLoadedWorkshop = "";
     string bhopSpawnMap = "";
+    readonly MapLoadIdentity bhopMapIdentity = new();
     LoadedRules? bhopLoadedRules;
     string bhopRulesReason = "loaded_context_unknown";
     static readonly string[] BhopPhysicsCvars = [
@@ -39,17 +40,24 @@ public partial class SharpTimer
         {
             // Engine event, not host_workshop_map (which can describe a request).
             // Unknown/non-numeric addon identity stays closed; never guess by name.
-            bhopSpawnMap = ev.Mapname;
-            bhopLoadedWorkshop = ev.Addonname == BhopWorkshop ? ev.Addonname : "";
+            bhopMapIdentity.ObserveSpawn(ev.Mapname, ev.Addonname);
+            BhopApplyMapIdentity();
             BhopCheckContext();
             return HookResult.Continue;
         });
     }
     void BhopBindContentAtLoad()
     {
+        bhopMapIdentity.BeginMap(Server.MapName);
+        BhopApplyMapIdentity();
         // Only an already computed seal can witness the bytes at load. A worker
         // completing after this event cannot certify this map retroactively.
         bhopLoadedContent = bhopContent?.Hash != null ? bhopContent : null;
+    }
+    void BhopApplyMapIdentity()
+    {
+        bhopSpawnMap = bhopMapIdentity.MapName;
+        bhopLoadedWorkshop = bhopMapIdentity.AddonName == BhopWorkshop ? bhopMapIdentity.AddonName : "";
     }
     LoadedRules? BhopCaptureLoaded()
     {

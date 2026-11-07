@@ -12,7 +12,7 @@ public partial class SharpTimer
 {
     private void OnMapStartHandler(string mapName)
     {
-        BhopMapChanged();
+        BhopMapChanged(starting: true);
         BhopBindContentAtLoad();
         try
         {

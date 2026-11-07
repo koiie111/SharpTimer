@@ -99,12 +99,13 @@ public partial class SharpTimer
             });
         });
     }
-    void BhopMapChanged()
+    void BhopMapChanged(bool starting = false)
     {
         BhopHudReset();
         BhopClearReplays();
         bhopGeneration++;bhopAdmission=null;bhopAdmissionFetched=0;bhopReading.Clear();
         bhopLoadedRules=null;bhopLoadedContent=null;bhopLoadedWorkshop="";bhopSpawnMap="";
+        if (!starting) bhopMapIdentity.EndMap();
         foreach(var timer in playerTimers.Values)timer.BhopRules=null;
         PollBhop();
     }

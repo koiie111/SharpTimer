@@ -42,6 +42,13 @@ try
     Check(plugin.Capture() == null, "late file hash cannot certify loaded map / hot reload");
     plugin.LoadMap();
     var loaded = plugin.Capture() ?? throw new Exception("native adapter capture");
+    plugin.LoadMap(spawnBefore:true);
+    var earlySpawn = plugin.Capture();
+    Check(earlySpawn != null && earlySpawn.ContentHash == loaded.ContentHash &&
+        earlySpawn.PhysicsHash == loaded.PhysicsHash && earlySpawn.ZonesHash == loaded.ZonesHash,
+        "server_spawn before OnMapStart preserves actual adapter context");
+    plugin.LoadMap();
+    loaded = plugin.Capture() ?? throw new Exception("post-start adapter capture");
     Console.WriteLine("SYNTHETIC_CONTENT_ROOT="+content);
     Console.WriteLine("OBSERVED_CONTENT_HASH="+loaded.ContentHash);
     var canonical = new Admission(9001,9001,Server.MapName,loaded.PhysicsHash,loaded.ZonesHash,loaded.TickIntervalNs,1,true,"3070665979",loaded.ContentHash);
