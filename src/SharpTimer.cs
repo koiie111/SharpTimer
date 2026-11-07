@@ -556,7 +556,23 @@ public partial class SharpTimer : BasePlugin
             playerTimer.GivenWeapon = false;
 
             if (enableStyles)
-                setStyle(player, playerTimers[player.Slot].currentStyle);
+            {
+                if (BhopRecordsEnabled)
+                {
+                    // Respawn can emit this event before the controller exposes its new,
+                    // live pawn. Apply the style/start to that pawn after spawn settles.
+                    ulong spawnSteam = player.SteamID;
+                    int spawnGeneration = bhopGeneration;
+                    AddTimer(0.1f, () =>
+                    {
+                        if (!player.IsValid || player.SteamID != spawnSteam || spawnGeneration != bhopGeneration ||
+                            !playerTimers.TryGetValue(player.Slot, out var current) || !ReferenceEquals(current, playerTimer) ||
+                            !BhopPlayable(player)) return;
+                        setStyle(player, current.currentStyle);
+                    }, CounterStrikeSharp.API.Modules.Timers.TimerFlags.STOP_ON_MAPCHANGE);
+                }
+                else setStyle(player, playerTimers[player.Slot].currentStyle);
+            }
 
             Server.NextFrame( () =>
             {
