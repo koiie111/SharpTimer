@@ -448,7 +448,7 @@ namespace SharpTimer
             else if (player.Team != CsTeam.Spectator)
             {
                 player.ChangeTeam(CsTeam.Spectator);
-                Utils.PrintToChat(player, $"You have been moved to Spectator.");
+                Utils.PrintToChat(player, "Вы перешли в наблюдатели.");
             }
         }
 
@@ -1401,7 +1401,7 @@ namespace SharpTimer
 
             if (!rankEnabled)
             {
-                Utils.PrintToChat(player!, "This server has not enabled ranks");
+                Utils.PrintToChat(player!, "Звания на этом сервере отключены");
                 return;
             }
 
@@ -1645,9 +1645,9 @@ namespace SharpTimer
             _ = Task.Run(async () => await SetPlayerStats(player, steamID, playerName, slot, playerValid));
             
             if (hidingPlayers)
-                Utils.PrintToChat(player, $"Hide: {ChatColors.Green}Enabled");
+                Utils.PrintToChat(player, $"Другие игроки: {ChatColors.Green}скрыты");
             else
-                Utils.PrintToChat(player, $"Hide: {ChatColors.LightRed}Disabled");
+                Utils.PrintToChat(player, $"Другие игроки: {ChatColors.LightRed}видны");
         }
         /*
         [ConsoleCommand("css_mode", "Changes mode")]
