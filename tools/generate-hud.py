@@ -41,15 +41,16 @@ style=r/'addon/panorama/styles/custom_game';style.mkdir(parents=True,exist_ok=Tr
 .Hud, .Toast, .Menu { visibility: collapse; flow-children: down; background-color: #111b29f5; border-radius: 8px; padding: 16px; }
 .Hud.show, .Toast.show, .Menu.show { visibility: visible; }
 .hidden { visibility: collapse; }
-.Hud { width: 360px; horizontal-align: center; vertical-align: bottom; margin-bottom: 80px; padding: 8px; background-color: #111b29cc; }
+.Hud { width: 360px; horizontal-align: right; vertical-align: bottom; margin-right: 120px; margin-bottom: 80px; padding: 8px; background-color: #111b29cc; }
 .Toast { width: 400px; horizontal-align: center; vertical-align: top; margin-top: 100px; padding: 10px; }
 .Menu { width: 900px; horizontal-align: center; vertical-align: center; }
 Label { color: #ecf4ff; font-family: Stratum2; font-size: 18px; white-space: normal; }
 .Text { width: 100%; }
 .Context { font-size: 16px; color: #b9c8db; width: 100%; }
-.Hud Label { font-size: 14px; white-space: nowrap; text-overflow: ellipsis; }
+.Hud Label { font-size: 16px; white-space: nowrap; text-overflow: ellipsis; }
 .Hud .Context { color: #c7d2e1; }
 .Metrics { flow-children: right; width: 100%; }
+#Records, #Keys { width: 100%; }
 .Hud .Timer { width: 220px; font-size: 32px; font-weight: bold; color: #74e3c0; }
 .Hud .Speed { font-size: 18px; color: #b4eaff; vertical-align: center; }
 .Title, .Finish { font-size: 26px; font-weight: bold; }
