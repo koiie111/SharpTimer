@@ -105,6 +105,7 @@ public partial class SharpTimer
         BhopClearReplays();
         bhopGeneration++;bhopAdmission=null;bhopAdmissionFetched=0;bhopReading.Clear();
         bhopLoadedRules=null;bhopLoadedContent=null;bhopLoadedWorkshop="";bhopSpawnMap="";
+        bhopIdentitySource="unknown";bhopNativeAddonAtLoad=null;
         if (!starting) bhopMapIdentity.EndMap();
         foreach(var timer in playerTimers.Values)timer.BhopRules=null;
         PollBhop();

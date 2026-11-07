@@ -77,6 +77,7 @@ namespace SharpTimer
         Action<EventServerSpawn,object>? spawn;
         public void RegisterEventHandler<T>(Func<T,object,HookResult> action) { spawn=(e,i)=>action((T)(object)e,i); }
         public bool ContentReady=>bhopContent?.Hash!=null;
+        ulong? BhopReadNativeAddon()=>null; // this harness exercises server_spawn fallback, not native code
         public string Reason=>bhopRulesReason;
         public global::SharpTimer.Bhop.LoadedRules? Capture()=>BhopCaptureLoaded();
         public void LoadMap(bool spawnBefore = false) {

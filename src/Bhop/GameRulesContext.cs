@@ -13,6 +13,8 @@ public partial class SharpTimer
     string bhopLoadedWorkshop = "";
     string bhopSpawnMap = "";
     readonly MapLoadIdentity bhopMapIdentity = new();
+    string bhopIdentitySource = "unknown";
+    ulong? bhopNativeAddonAtLoad;
     LoadedRules? bhopLoadedRules;
     string bhopRulesReason = "loaded_context_unknown";
     static readonly string[] BhopPhysicsCvars = [
@@ -50,6 +52,15 @@ public partial class SharpTimer
     {
         bhopMapIdentity.BeginMap(Server.MapName);
         BhopApplyMapIdentity();
+        // CSS OnMapStart is the native StartupServer post-hook. Capture once here;
+        // a later filesystem result or a hot reload cannot certify an old load.
+        bhopNativeAddonAtLoad = BhopReadNativeAddon();
+        if (bhopNativeAddonAtLoad is ulong addon)
+        {
+            bhopSpawnMap = Server.MapName;
+            bhopLoadedWorkshop = addon.ToString() == BhopWorkshop ? BhopWorkshop : "";
+            bhopIdentitySource = "native_getaddon_map_start";
+        }
         // Only an already computed seal can witness the bytes at load. A worker
         // completing after this event cannot certify this map retroactively.
         bhopLoadedContent = bhopContent?.Hash != null ? bhopContent : null;
@@ -58,6 +69,7 @@ public partial class SharpTimer
     {
         bhopSpawnMap = bhopMapIdentity.MapName;
         bhopLoadedWorkshop = bhopMapIdentity.AddonName == BhopWorkshop ? bhopMapIdentity.AddonName : "";
+        bhopIdentitySource = bhopLoadedWorkshop.Length == 0 ? "unknown" : "server_spawn";
     }
     LoadedRules? BhopCaptureLoaded()
     {
