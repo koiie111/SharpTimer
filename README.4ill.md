@@ -100,3 +100,11 @@ PlayerPawn handle instead of the generic Pawn alias during connect/spawn.
 Absent optional Discord config is skipped; existing invalid config still reports
 its parse/load failure. Owner authorized ranked and VIP/month opening and waived
 24-real-player load acceptance. No synthetic runs are public launch records.
+
+Actual startup trace located the remaining connect warning in PrintAllEnabledCommands:
+currentMapName can be null before map data initialization. Help now treats unknown
+map as the BHOP checkpoint-command branch; SURF still gets its location commands.
+`python tests/welcome/run.py --out <new external directory>` compiles the actual
+method with console stubs. Before/after reproduction: original NullReferenceException,
+fixed3cases pass (initializing, BHOP, SURF); this is not native gameplay proof.
+Connection errors retain their phase and stack for diagnosis.

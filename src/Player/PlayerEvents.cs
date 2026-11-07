@@ -22,6 +22,7 @@ namespace SharpTimer
     {
         private void OnPlayerConnect(CCSPlayerController? player, bool isForBot = false)
         {
+            var phase = "validate";
             try
             {
                 if (player == null)
@@ -42,11 +43,13 @@ namespace SharpTimer
                     return;
                 }
 
+                phase = "identity";
                 int slot = player.Slot;
                 string playerName = player.PlayerName;
 
                 try
                 {
+                    phase = "register";
                     connectedPlayers.Remove(slot);
                     playerTimers.Remove(slot);
                     playerReplays.Remove(slot);
@@ -58,9 +61,11 @@ namespace SharpTimer
                     if (enableReplays) 
                         playerReplays[slot] = new PlayerReplays();
 
+                    phase = "permissions";
                     if (AdminManager.PlayerHasPermissions(player, "@css/root")) 
                         playerTime.ZoneToolWire = new Dictionary<int, CBeam>();
 
+                    phase = "movement_service";
                     playerTime.MovementService = new CCSPlayer_MovementServices(player.PlayerPawn.Value.MovementServices!.Handle); 
                     playerTime.StageTimes = new Dictionary<int, int>();
                     playerTime.StageVelos = new Dictionary<int, string>();
@@ -71,11 +76,13 @@ namespace SharpTimer
                     playerTime.SetRespawnAng = null;
                     playerTime.SoundsEnabled = soundsEnabledByDefault;
 
+                    phase = "normal_style";
                     SetNormalStyle(player);
                     
 
                     if (isForBot == false)
                     {
+                        phase = "preferences";
                         BhopLoadPreferences(player);
                         string steamID = player.SteamID.ToString();
                         
@@ -84,9 +91,11 @@ namespace SharpTimer
                             await GetPlayerStats(player, steamID, playerName, slot, true);
                         });
 
+                        phase = "welcome_commands";
                         if (cmdJoinMsgEnabled)
                             PrintAllEnabledCommands(player);
 
+                        phase = "join_message";
                         if (connectMsgEnabled == true && !enableDb)
                             Utils.PrintToChatAll(Localizer["connect_message", player.PlayerName]);
                     }
@@ -107,7 +116,7 @@ namespace SharpTimer
             }
             catch (Exception ex)
             {
-                Utils.LogError($"Error in OnPlayerConnect: {ex.Message}");
+                Utils.LogError($"Error in OnPlayerConnect ({phase}): {ex}");
             }
         }
 

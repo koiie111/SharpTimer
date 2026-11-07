@@ -52,7 +52,7 @@ namespace SharpTimer
 
             if (cpEnabled)
             {
-                if (currentMapName!.Contains("surf_"))
+                if (currentMapName?.Contains("surf_", StringComparison.OrdinalIgnoreCase) == true)
                 {
                     player.PrintToConsole($"{Localizer["console_saveloc"]}");
                     player.PrintToConsole($"{Localizer["console_loadloc"]}");
