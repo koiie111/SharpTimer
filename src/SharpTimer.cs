@@ -285,7 +285,7 @@ public partial class SharpTimer : BasePlugin
 
                 if ((playerTimers[player.Slot].IsTimerRunning || playerTimers[player.Slot].IsBonusTimerRunning) &&
                     playerTimers[player.Slot].currentStyle.Equals(9) && (moveLeft || moveRight) &&
-                    !(moveForward || moveBackward)) //halfsideways
+                    !(moveForward ^ moveBackward)) //halfsideways: opposite keys are not a longitudinal direction
                 {
                     userCmd.DisableInput(h.GetParam<IntPtr>(movementPtr),
                         1536); //disable left (512) + right (1024) = 1536
@@ -294,7 +294,7 @@ public partial class SharpTimer : BasePlugin
                 }
 
                 if ((playerTimers[player.Slot].IsTimerRunning || playerTimers[player.Slot].IsBonusTimerRunning) &&
-                    playerTimers[player.Slot].currentStyle.Equals(9) && !(moveLeft || moveRight) &&
+                    playerTimers[player.Slot].currentStyle.Equals(9) && !(moveLeft ^ moveRight) &&
                     (moveForward || moveBackward)) //halfsideways pt2
                 {
                     userCmd.DisableInput(h.GetParam<IntPtr>(movementPtr),
