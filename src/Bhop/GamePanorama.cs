@@ -198,7 +198,7 @@ public partial class SharpTimer
         HudVar(s,"bhop_menu","title","BHOP · "+tabTitle+" · "+GetNamedStyle(s.Style));
         HudVar(s,"bhop_menu","status",s.Loading?"Загрузка…":s.Status);
         string detail=s.Tab switch {
-            "help"=>"Команды: !r · !style auto|sw|hsw · !top · !weekly · !pb · !helpbhop. Закрыть меню: !bhop. SW/HSW ограничивают направления движения.",
+            "help"=>"Команды: !r · !style auto|sw|hsw · !top · !weekly · !pb · !helpbhop. Закрыть: !bhop. SW/HSW: ограничены направления.",
             "practice"=>"Сохраните позицию и возвращайтесь к ней. Тренировка и полёт не дают рекордов; перезапуск начинает новую попытку.",
             "prefs"=>$"HUD: {(prefs.HideTimerHud?"скрыт":"виден")} · Скорость: {(prefs.BhopHudSpeed?"вкл":"выкл")} · Рекорды: {(prefs.BhopHudRecords?"вкл":"выкл")} · Клавиши: {(prefs.HideKeys?"выкл":"вкл")} · Скрыть игроков: {(prefs.HidePlayers?"вкл":"выкл")}",
             "replay"=>"Один бот на сервер. Выберите запись; повторный запрос заменит вашу заявку. Состояние заявки появится в чате.",
