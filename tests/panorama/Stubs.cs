@@ -4,6 +4,7 @@ using SharpTimer.Bhop.Panorama;
 using SharpTimerAPI.Bhop;
 using System.Collections.Concurrent;
 namespace CounterStrikeSharp.API {
+ public enum PlayerButtons:ulong {Jump=1UL<<1,Duck=1UL<<2,Forward=1UL<<3,Back=1UL<<4,Moveleft=1UL<<9,Moveright=1UL<<10}
  public static class Server {public static int TickCount;public static string MapName="bhop_test";public static float TickInterval=0.015625f;}
  public static class Utilities {public static List<CCSCustomHudLayout> Layouts=[];public static IEnumerable<T> FindAllEntitiesByDesignerName<T>(string s)=>Layouts.Cast<T>();}
 }

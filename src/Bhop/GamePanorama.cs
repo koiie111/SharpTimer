@@ -23,6 +23,11 @@ public partial class SharpTimer
     // Explicit opt-in until retail delivery/click acceptance. Does not open ranked.
     bool BhopProbe=>Environment.GetEnvironmentVariable("BHOP_PANORAMA_PROBE")=="true";
     bool BhopPanorama=>Environment.GetEnvironmentVariable("BHOP_PANORAMA_ENABLED")=="true";
+    static string BhopHudKeys(ulong buttons)
+    {
+        string Key(PlayerButtons flag,string label)=>(buttons&(ulong)flag)!=0?"["+label+"]":label;
+        return $"{Key(PlayerButtons.Forward,"W")} {Key(PlayerButtons.Moveleft,"A")} {Key(PlayerButtons.Back,"S")} {Key(PlayerButtons.Moveright,"D")} · {Key(PlayerButtons.Jump,"Пробел")} · {Key(PlayerButtons.Duck,"Ctrl")}";
+    }
     void InitializeBhopPanorama()
     {
         AddCommand("css_bhopmenu","BHOP menu action ID (command alternative)",(p,c)=>{
@@ -176,7 +181,7 @@ public partial class SharpTimer
             string storage=BhopStorageHealth switch {"ready"=>"","starting"=>" · подключение хранилища","queue_pressure"=>" · очередь заполнена","delivery_delayed"=>" · сохранение задержано",_=>" · хранилище недоступно"};
             HudVar(s,"bhop_hud","state",subject==null?"Наблюдение":shown?.BhopAttempt.Mode==AttemptMode.Practice?"Тренировка — без рекорда":shown?.IsReplaying==true?"Реплей":$"{attempt} · {(BhopStorage.RankedStartAllowed?"зачёт":"вне зачёта")}{storage}");
             HudVar(s,"bhop_hud","records",$"{(s.All==null||s.Week==null?"Нет данных · ":s.All.Stale||s.Week.Stale?"Архив · ":"")}PB: {s.All?.Self?.FormattedTime??"—"} · SR: {s.Leader} · 7д: {s.WeekLeader}");
-            HudVar(s,"bhop_hud","keys",subject==null?"—":subject.Buttons.ToString());
+            HudVar(s,"bhop_hud","keys",subject==null?"—":BhopHudKeys((ulong)subject.Buttons));
             HudClass(s,"bhop_toast","Root","show",s.Finish!=Guid.Empty&&now<s.FinishUntil);
             HudVar(s,"bhop_toast","finish",s.FinishTime+" · Δ PB "+s.FinishDelta);
             HudVar(s,"bhop_toast","places",s.FinishPlaces);
