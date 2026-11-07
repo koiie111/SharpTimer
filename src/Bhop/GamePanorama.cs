@@ -171,7 +171,7 @@ public partial class SharpTimer
             HudClass(s,"bhop_hud","Records","hidden",!t.BhopHudRecords);
             HudClass(s,"bhop_hud","Keys","hidden",t.HideKeys);
             HudClass(s,"bhop_hud","Root","training",shown?.BhopAttempt.Mode==AttemptMode.Practice);
-            HudVar(s,"bhop_hud","context",$"{Server.MapName} · {GetNamedStyle(style)} · {(subject==p?"Вы":subject==null?"Свободное наблюдение":"Наблюдение: "+subject.PlayerName)}");
+            HudVar(s,"bhop_hud","context",$"{Server.MapName} · {PlayerText.Style(style)} · {(subject==p?"Вы":subject==null?"Свободное наблюдение":"Наблюдение: "+subject.PlayerName)}");
             long ticks=shown?.IsReplaying==true?playerReplays.GetValueOrDefault(target)?.CurrentPlaybackFrame??0:shown?.TimerTicks??0;
             HudVar(s,"bhop_hud","timer",subject==null?"—":BhopRunCompletedV1.Format((long)(ticks*Server.TickInterval*1000000000)));
             var pawn=subject?.PlayerPawn.Value;
@@ -200,7 +200,7 @@ public partial class SharpTimer
         }
         string tabTitle=s.Tab switch {"home"=>"Играть","style"=>"Стиль","records"=>"Рекорды","progress"=>"Мой прогресс","practice"=>"Тренировка","replay"=>"Реплеи","prefs"=>"Настройки",_=>"Помощь"};
         var prefs=bhopViews[s.Viewer.Slot].Timer;
-        HudVar(s,"bhop_menu","title","BHOP · "+tabTitle+" · "+GetNamedStyle(s.Style));
+        HudVar(s,"bhop_menu","title","BHOP · "+tabTitle+" · "+PlayerText.Style(s.Style));
         HudVar(s,"bhop_menu","status",s.Loading?"Загрузка…":s.Status);
         string detail=s.Tab switch {
             "help"=>"Команды: !r · !style auto|sw|hsw · !top · !weekly · !pb · !helpbhop. Закрыть: !bhop. SW/HSW: ограничены направления.",
