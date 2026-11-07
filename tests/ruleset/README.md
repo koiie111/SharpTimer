@@ -16,7 +16,7 @@ dotnet run --project tests/ruleset/Ruleset.csproj -c Release --no-restore
 The harness checks the disposable marker before writes. It briefly changes
 synthetic course 9001's pins to match the fake native sources, restoring its
 `test-9001` identity and hashes in finally. It never changes the real B0 registry.
-All temporary files/outbox are under the OS temp directory. Expected: 3668 checks (49 B1 plus linked B2 physics/restore regressions).
+All temporary files/outbox are under the OS temp directory. Expected: 3670 checks (B1 plus linked B2 physics/restore regressions, including separate diagnostic-log and Russian player-notification assertions).
 Run `tests/records` first for the 90 storage regressions (including grants).
 
 ## Gate contract
@@ -30,7 +30,10 @@ Run `tests/records` first for the 90 storage regressions (including grants).
   fingerprints all VPKs using the B0 sorted JSON fingerprint format, with a
   watcher armed before hashing. Reparse points, missing files or watcher errors
   close ranked. The seal must already exist at the map-load boundary. Engine
-  `server_spawn` map/addon identity must also match; unknown/non-numeric addon
+  loaded map/addon identity must also match. On the pinned Linux runtime the
+  actual GetAddon result is read at OnMapStart through GameNativeIdentity;
+  server_spawn is an event fallback. This harness stubs the native binding and
+  does not certify its ABI or engine callback order. Unknown/non-numeric addon
   identity closes ranked rather than falling back to requested map or web lookup.
 * Hot reload onto an already loaded map cannot certify its content. A subsequent
   map load is required. A content mutation/overflow poisons the seal for its whole

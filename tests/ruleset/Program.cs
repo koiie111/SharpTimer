@@ -220,7 +220,9 @@ try
     Check(timer.BhopRules==null && await Count($"SELECT COUNT(*) FROM bhop_runs WHERE run_id='{rejected}'")==0,
         "content change-then-restore cancels active attempt, no valid run");
     Denied("poisoned loaded content");
-    Check(plugin.Utils.Messages.Any(s=>s.Contains("rules=")) && plugin.Utils.Messages.Any(s=>s.Contains("rules changed")), "closure reasons observable in log/chat");
+    Check(plugin.Utils.Messages.Any(s=>s.Contains("rules=")), "closure reason observable in diagnostic log");
+    Check(plugin.Utils.Messages.Any(s=>s.Contains("BHOP: условия карты изменились — попытка переведена в тренировку")),
+        "rules change explains practice fallback in Russian player chat");
     Check(!plugin.BhopStorage.RankedStartAllowed,"unknown content remains ranked closed");
     // Recheck is an independent final disk gate, even if watcher delivery lags.
     using var fresh = ContentSeal.Prepare(content) ?? throw new Exception("fresh seal");
