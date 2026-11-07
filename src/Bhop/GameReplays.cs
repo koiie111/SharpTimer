@@ -10,6 +10,8 @@ namespace SharpTimer;
 
 public partial class SharpTimer
 {
+    readonly CounterStrikeSharp.API.Core.Capabilities.PluginCapability<Func<bool>> bhopBotNavSupport = new("bhop:botnav_ready");
+    bool BhopReplayBotReady => ReplayAvailability.Available(() => bhopBotNavSupport.Get());
     ReplayFiles? bhopReplayFiles;
     readonly Dictionary<int,ReplayFiles.Recording> bhopRecordings=new();
     readonly Dictionary<int,Guid> bhopReplayIds=new();

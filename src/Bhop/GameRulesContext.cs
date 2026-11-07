@@ -113,6 +113,7 @@ public partial class SharpTimer
     {
         bhopLoadedRules = BhopCaptureLoaded();
         var reason = RulesContext.Mismatch(bhopAdmission, bhopLoadedRules);
+        if (reason == null && !BhopReplayBotReady) reason = "replay_bot_unavailable";
         if (reason == null && DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - bhopAdmissionFetched > 15000) reason = "admission_stale";
         var next = reason ?? "verified";
         if (next != bhopRulesReason) { bhopRulesReason = next; Utils.LogError($"BHOP rules={next}"); }

@@ -75,3 +75,21 @@ Current binary version remains 0.4.2+4ill.b4; source/package identity is the exa
 commit and SHA-256 in the release manifest, not a new version label.
 Native replay bot, interpolation/trigger witnesses, physical playthroughs and
 resource SLO are still unverified on the real runtime/client.
+
+
+## Replay bot dependency (2026-11-07)
+
+BHOP replay bots require `tools/BotNavSupport` on the audited Linux server build.
+The module skips only the pinned CS2Fixes navigation guard; it adds no physics
+hooks. Its `bhop:botnav_ready` capability must be ready before a ranked attempt
+can start; a missing, failed or stopped provider closes admission and invalidates
+an already running attempt through the existing context latch. A changed engine
+library requires a new binary/signature audit, never an automatic offset fallback.
+
+`dotnet run --project tests/botnav/BotNavChecks.csproj -c Release` checks the actual
+mapping/range/readiness code without native writes. A private native smoke after
+the repair streamed 600 binary1 frames through the loaded recorder/Feed and stock
+ReplayPlayback to a test bot: 400 WALK, 200 OBSERVER, 200 duck samples, exact poses.
+This verifies native playback binding; it does not claim a genuine finish, PB,
+weekly/non-PB selection or the 24-player acceptance matrix. Synthetic smoke files
+never enter the public run journal or replay catalog.
