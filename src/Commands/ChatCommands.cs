@@ -442,9 +442,18 @@ namespace SharpTimer
 
             if (player!.Team == CsTeam.Spectator)
             {
-                player.ChangeTeam(CsTeam.CounterTerrorist);
-                player.Respawn();
-                Utils.PrintToChat(player, "Вы вернулись в игру. !r — новый старт.");
+                // Many BHOP maps provide only terrorist spawns. Joining CT on those
+                // maps creates a pawn at the world origin and returns it to spectator.
+                var team = Utilities.FindAllEntitiesByDesignerName<CBaseEntity>("info_player_counterterrorist")
+                    .Any(spawn => spawn.IsValid) ? CsTeam.CounterTerrorist : CsTeam.Terrorist;
+                var steam = player.SteamID;
+                player.ChangeTeam(team);
+                Server.NextFrame(() =>
+                {
+                    if (!player.IsValid || player.SteamID != steam || player.Team != team) return;
+                    player.Respawn();
+                    Utils.PrintToChat(player, "Вы вернулись в игру. !r — новый старт.");
+                });
             }
             else if (player.Team != CsTeam.Spectator)
             {
