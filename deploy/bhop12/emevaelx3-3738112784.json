@@ -15,14 +15,14 @@
     }
   ],
   "course": {
-    "id": 120002,
-    "previous_id": 120001,
+    "id": 120003,
+    "previous_id": 120002,
     "tick_interval_ns": 15625000,
     "content_hash": "25b4931bfab6e020ddbda87de8d9e7f77211e4818c61e06303b98c0f5bac77b2",
     "zones_hash": "be39dee9736ea28d34cbdba65f17665e134e7f6e7ee1d42a9d1f60b2285393d7",
-    "physics_hash": "2aede38ab4d1e6a1a252369fe943bed5afcb4cca7b4650cf8166917ddd78c26d"
+    "physics_hash": "8b8535219afddd967feb3acb1653fbd00fcd71a4cee85cdc40d412abb6fd05f9"
   },
-  "gravity": 700,
+  "gravity": 800,
   "map_start_trigger": "map_start",
   "map_end_trigger": "map_end",
   "respawn": [
