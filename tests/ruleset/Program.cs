@@ -18,9 +18,9 @@ Environment.SetEnvironmentVariable("BHOP_SERVER_ID", "999");
 Environment.SetEnvironmentVariable("BHOP_RANKED_ACCEPTED", "true"); // this fake process only
 var root = Path.Combine(Path.GetTempPath(), "bhop-ruleset-" + Guid.NewGuid());
 Server.GameDirectory = root;
-var content = Path.Combine(root, "bin/linuxsteamrt64/steamapps/workshop/content/730/3070665979");
+var content = Path.Combine(root, "bin/linuxsteamrt64/steamapps/workshop/content/730/3738112784");
 Directory.CreateDirectory(content);
-var vpk = Path.Combine(content, "3070665979.vpk");
+var vpk = Path.Combine(content, "3738112784.vpk");
 await File.WriteAllTextAsync(vpk, "synthetic bytes; never a playable map");
 Environment.SetEnvironmentVariable("BHOP_OUTBOX_PATH", Path.Combine(root, "outbox.db"));
 var plugin = new SharpTimer.SharpTimer();
@@ -51,10 +51,10 @@ try
     loaded = plugin.Capture() ?? throw new Exception("post-start adapter capture");
     Console.WriteLine("SYNTHETIC_CONTENT_ROOT="+content);
     Console.WriteLine("OBSERVED_CONTENT_HASH="+loaded.ContentHash);
-    var canonical = new Admission(9001,9001,Server.MapName,loaded.PhysicsHash,loaded.ZonesHash,loaded.TickIntervalNs,1,true,"3070665979",loaded.ContentHash);
+    var canonical = new Admission(9001,9001,Server.MapName,loaded.PhysicsHash,loaded.ZonesHash,loaded.TickIntervalNs,1,true,"3738112784",loaded.ContentHash);
     // Only synthetic 9001 in this disposable container is temporarily certified.
     // B0 registry and real course revision remain untouched/closed.
-    await Exec($"UPDATE bhop_maps SET workshop_id='3070665979',enabled=1 WHERE id=9001; UPDATE bhop_course_revisions SET content_hash='{loaded.ContentHash}',physics_hash='{loaded.PhysicsHash}',zones_hash='{loaded.ZonesHash}',verified=1 WHERE id=9001; DELETE FROM bhop_admission WHERE course_revision_id=9001; INSERT INTO bhop_admission VALUES(9001,1,1); UPDATE bhop_state SET ranked_pause=0 WHERE id=1;");
+    await Exec($"UPDATE bhop_maps SET workshop_id='3738112784',enabled=1 WHERE id=9001; UPDATE bhop_course_revisions SET content_hash='{loaded.ContentHash}',physics_hash='{loaded.PhysicsHash}',zones_hash='{loaded.ZonesHash}',verified=1 WHERE id=9001; DELETE FROM bhop_admission WHERE course_revision_id=9001; INSERT INTO bhop_admission VALUES(9001,1,1); UPDATE bhop_state SET ranked_pause=0 WHERE id=1;");
     // Native timer callbacks are stubs: explicitly poll after the fixture update,
     // rather than racing the one startup GetAdmission query against that update.
     await Until(() => plugin.AdmissionReady, "storage ready",refresh:true);
@@ -77,7 +77,10 @@ try
         ("tick",canonical with {TickIntervalNs=1}) })
     { plugin.SetAdmission(bad); Denied(label + " DB/observed mismatch"); }
     plugin.SetAdmission(canonical);
-    plugin.EmitSpawn(""); Denied("unknown loaded Workshop"); plugin.EmitSpawn("3070665979");
+    plugin.EmitSpawn(""); Denied("unknown loaded Workshop");
+    plugin.EmitSpawn("3070665979"); Denied("legacy Workshop loaded with candidate rules");
+    plugin.EmitSpawn("3070509095"); Denied("CYBERSHOKE Workshop loaded with candidate rules");
+    plugin.EmitSpawn("3738112784");
     ConVar.Values.Remove("sv_gravity"); Denied("unknown effective cvar"); plugin.SeedCvars();
     plugin.currentMapStartC1 = new(); Denied("unknown zones"); plugin.currentMapStartC1 = new(1,2,3);
     Check(await Count("SELECT COUNT(*) FROM bhop_runs WHERE course_revision_id=9001") == count, "all denied starts/finishes create no journal run");
@@ -164,7 +167,7 @@ try
     var originalMap = Server.MapName;
     foreach (var (name,change,restore) in new (string,Action,Action)[] {
         ("map",()=>Server.MapName="other",()=>Server.MapName=originalMap),
-        ("workshop",()=>plugin.EmitSpawn("other"),()=>plugin.EmitSpawn("3070665979")),
+        ("workshop",()=>plugin.EmitSpawn("other"),()=>plugin.EmitSpawn("3738112784")),
         ("zones",()=>plugin.currentMapEndC2=new(9,9,9),()=>plugin.currentMapEndC2=new(4,5,6)),
         ("physics",()=>ConVar.Values["sv_gravity"].StringValue="700",()=>plugin.SeedCvars()),
         ("native zone bounds",()=>Utilities.Triggers[0].Collision.Mins.X=99,()=>Utilities.Triggers[0].Collision.Mins.X=1),

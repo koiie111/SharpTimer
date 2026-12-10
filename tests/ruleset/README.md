@@ -25,7 +25,7 @@ Run `tests/records` first for the 90 storage regressions (including grants).
   evidence of what the engine loaded. `VerifiedRules` binds this admission to a
   value-only `LoadedRules` snapshot. Finish uses the observed hashes/interval.
 * For the pinned B0 Linux engine, the content source is
-  `Server.GameDirectory/bin/linuxsteamrt64/steamapps/workshop/content/730/3070665979`.
+  `Server.GameDirectory/bin/linuxsteamrt64/steamapps/workshop/content/730/3738112784`.
   It is not configurable to an arbitrary substitute directory. A single worker
   fingerprints all VPKs using the B0 sorted JSON fingerprint format, with a
   watcher armed before hashing. Reparse points, missing files or watcher errors

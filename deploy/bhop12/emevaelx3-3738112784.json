@@ -1,0 +1,33 @@
+{
+  "server": 12,
+  "map": "bhop_emevaelx3",
+  "workshop_id": "3738112784",
+  "workshop_files": [
+    {
+      "path": "3738112784_000.vpk",
+      "sha256": "df2fd53bc34fe79c98da16a490e50dee0700afb3a30fae658497c8980d256dee",
+      "size": 21660657
+    },
+    {
+      "path": "3738112784_dir.vpk",
+      "sha256": "33b4625e62621f541c6117e8b0f6164e68e5a5ed1ad7a351dd684554c8733309",
+      "size": 3605
+    }
+  ],
+  "course": {
+    "id": 120002,
+    "previous_id": 120001,
+    "tick_interval_ns": 15625000,
+    "content_hash": "25b4931bfab6e020ddbda87de8d9e7f77211e4818c61e06303b98c0f5bac77b2",
+    "zones_hash": "be39dee9736ea28d34cbdba65f17665e134e7f6e7ee1d42a9d1f60b2285393d7",
+    "physics_hash": "2aede38ab4d1e6a1a252369fe943bed5afcb4cca7b4650cf8166917ddd78c26d"
+  },
+  "gravity": 700,
+  "map_start_trigger": "map_start",
+  "map_end_trigger": "map_end",
+  "respawn": [
+    -14880,
+    -13824,
+    80
+  ]
+}

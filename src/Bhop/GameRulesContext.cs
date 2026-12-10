@@ -7,7 +7,7 @@ namespace SharpTimer;
 
 public partial class SharpTimer
 {
-    const string BhopWorkshop = "3070665979";
+    const string BhopWorkshop = "3738112784";
     ContentSeal? bhopContent;
     ContentSeal? bhopLoadedContent;
     string bhopLoadedWorkshop = "";

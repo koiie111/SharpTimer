@@ -83,10 +83,10 @@ namespace SharpTimer
         public global::SharpTimer.Bhop.LoadedRules? Capture()=>BhopCaptureLoaded();
         public void LoadMap(bool spawnBefore = false) {
             BhopMapChanged(); // previous map end
-            if(spawnBefore)EmitSpawn("3070665979");
+            if(spawnBefore)EmitSpawn("3738112784");
             BhopMapChanged(starting:true);
             BhopBindContentAtLoad();
-            if(!spawnBefore)EmitSpawn("3070665979");
+            if(!spawnBefore)EmitSpawn("3738112784");
         }
         public void EmitSpawn(string addon) { spawn!(new EventServerSpawn{Mapname=CounterStrikeSharp.API.Server.MapName,Addonname=addon},new()); }
         public void Observe()=>BhopCheckContext();

@@ -27,7 +27,7 @@ public partial class SharpTimer
         try {
             var pawn=p.PlayerPawn.Value;
             if(!p.IsValid||p.IsBot||pawn is not {IsValid:true})reason="pawn_physics_unknown";
-            else if(pawn.MoveType==MoveType_t.MOVETYPE_NOCLIP||pawn.ActualMoveType==MoveType_t.MOVETYPE_NOCLIP)reason="noclip";
+            else if(pawn.MoveType==MoveType_t.MOVETYPE_NOCLIP||pawn.ActualMoveType==MoveType_t.MOVETYPE_NOCLIP)reason="pawn_noclip";
             else if((pawn.MoveType!=MoveType_t.MOVETYPE_WALK&&pawn.MoveType!=MoveType_t.MOVETYPE_LADDER)||
                     (pawn.ActualMoveType!=MoveType_t.MOVETYPE_WALK&&pawn.ActualMoveType!=MoveType_t.MOVETYPE_LADDER))reason="pawn_move_type";
             else if(pawn.GravityScale!=1f||pawn.ActualGravityScale!=1f||pawn.GravityDisabled||pawn.GravityActuallyDisabled)reason="pawn_gravity";
@@ -118,6 +118,8 @@ public partial class SharpTimer
         AddCommand("css_bhopstatus","BHOP ranked/practice status; console only",(p,c)=>{
             if(p!=null)return;
             c.ReplyToCommand($"BHOP default=ranked rules={bhopRulesReason} storage={BhopStorage.State} ranked={BhopStorage.RankedStartAllowed}");
+            if (bhopLoadedRules is { } loaded)
+                c.ReplyToCommand($"BHOP map={loaded.MapName} workshop={loaded.WorkshopId} content={loaded.ContentHash} zones={loaded.ZonesHash} physics={loaded.PhysicsHash} tick_ns={loaded.TickIntervalNs}");
             foreach(var entry in playerTimers) {
                 var attempt=entry.Value.BhopAttempt;
                 c.ReplyToCommand($"BHOP slot={entry.Key} mode={attempt.Mode} practiceSelected={attempt.PracticeSelected} armed={attempt.Armed} reason={attempt.Reason}");
