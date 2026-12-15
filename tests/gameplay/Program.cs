@@ -18,6 +18,19 @@ async Task<ReplayManifest> Record(Guid run,Guid id,int count=1) {
 }
 
 if(Environment.GetEnvironmentVariable("BHOP_B2_STORAGE_ONLY")!="1") {
+var idle=new IdleState();
+IdleAction WaitIdle(int ticks,bool spectator=false,ulong buttons=0) {
+    IdleAction last=IdleAction.None;
+    for(int i=0;i<ticks;i++) last=idle.Update(1,spectator,true,false,buttons,0,0);
+    return last;
+}
+Check(WaitIdle(48)==IdleAction.Warn,"warn at 75 percent");
+Check(idle.Update(1,false,true,true,0,0,0)==IdleAction.None && WaitIdle(63)==IdleAction.None,"movement resets inactivity");
+Check(WaitIdle(1)==IdleAction.Spectate,"idle player moves to spectators");
+Check(WaitIdle(127,true)==IdleAction.None && WaitIdle(1,true)==IdleAction.Kick,"only continued spectator inactivity kicks");
+Check(WaitIdle(256,true)==IdleAction.None,"manual spectator has no plugin kick deadline");
+Check(WaitIdle(64)==IdleAction.Spectate && WaitIdle(120,true)==IdleAction.None && WaitIdle(120,true,1)==IdleAction.None,"spectator input resets kick clock");
+Check(WaitIdle(1)==IdleAction.None && WaitIdle(128,true)==IdleAction.None,"rejoining a team cancels spectator kick");
 var state=new AttemptState();Check(state.Start(true)&&state.Finish()&&!state.Finish(),"single finish transition");
 foreach(var why in new[]{"cp","tp","noclip","external_teleport","style_changed"}) {
     state.Restart();state.Start(true);state.Practice(why);
@@ -41,6 +54,9 @@ foreach(var input in new[]{"1","12","-1","2147483648","unknown"})Check(!BhopProf
 var p=new CCSPlayerController();var native=new NativeAdapter();var t=new NativeTimer();native.playerTimers[p.Slot]=t;
 t.BhopAttempt.Start(true);t.BhopRules=new();native.Observe(p);p.PlayerPawn.Value!.InterpolationFrame++;
 native.Observe(p);Check(t.BhopRules==null&&!t.BhopAttempt.Armed,"actual native adapter cancels external discontinuity");
+Check(native.Utils.Diagnostics.Single().Contains($"run={t.BhopRunId} slot=1 practice=external_teleport tick=0 frame=0->1 permit=-2"),"first discontinuity captures ranked loss");
+p.PlayerPawn.Value.InterpolationFrame++;native.Observe(p);
+Check(native.Utils.Diagnostics.Count==1&&native.Utils.Messages.Single().Contains("!r"),"ranked loss is explained once");
 t.BhopAttempt.Restart();t.BhopAttempt.Start(true);t.BhopRules=new();Server.TickCount=10;
 native.MapTeleport(p);p.PlayerPawn.Value.InterpolationFrame++;native.Observe(p);
 Check(t.BhopRules!=null&&t.BhopAttempt.Armed,"single map trigger discontinuity permitted");
@@ -49,6 +65,27 @@ t.BhopAttempt.Restart();t.BhopAttempt.Start(true);t.BhopRules=new();Server.TickC
 native.MapTeleport(p);Server.TickCount++;p.PlayerPawn.Value.InterpolationFrame++;native.Observe(p);
 Check(t.BhopRules!=null,"map permit allows one next-tick discontinuity");
 p.PlayerPawn.Value.InterpolationFrame++;native.Observe(p);Check(t.BhopRules==null,"next-tick map permit is consumed too");
+// Replay the order seen on #12, including the 3 -> 0 transition.
+void NewRun() { t.BhopAttempt.Restart();t.BhopAttempt.Start(true);t.BhopRules=new(); }
+NewRun();
+for(int fall=0;fall<12;fall++) {
+    Server.TickCount+=20;
+    p.PlayerPawn.Value.InterpolationFrame++;
+    native.MapTeleport(p);
+    native.Observe(p);
+    Check(t.BhopRules!=null&&t.BhopAttempt.Armed,"native post-move trigger preserves fall "+fall);
+}
+p.PlayerPawn.Value.InterpolationFrame++;native.Observe(p);
+Check(t.BhopRules==null,"post-move trigger cannot authorize a second teleport");
+NewRun();
+p.PlayerPawn.Value.InterpolationFrame+=2;native.MapTeleport(p);
+Check(t.BhopRules==null,"a map trigger cannot mask a double discontinuity");
+NewRun();
+native.MapTeleport(p);Server.TickCount+=2;p.PlayerPawn.Value.InterpolationFrame++;native.Observe(p);
+Check(t.BhopRules==null,"expired trigger cannot authorize a later teleport");
+NewRun();
+p.PlayerPawn.Value.InterpolationFrame++;native.Observe(p);native.MapTeleport(p);
+Check(t.BhopRules==null,"late touch never revives a cancelled attempt");
 // A per-pawn violation aborts the actual recording, even after the pawn is restored.
 var rejectedRecording=files.Begin(Guid.NewGuid(),Guid.NewGuid(),9201,0);rejectedRecording.Add(sample);
 native.bhopRecordings[p.Slot]=rejectedRecording;

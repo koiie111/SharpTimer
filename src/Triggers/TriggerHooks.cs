@@ -19,11 +19,18 @@ namespace SharpTimer
 {
     public partial class SharpTimer
     {
+        // EndTouch can arrive after a spectator move or disconnect detached the controller.
+        private static CCSPlayerController? TriggerPlayer(CEntityInstance activator)
+        {
+            var controller = new CCSPlayerPawn(activator.Handle).Controller.Value;
+            return controller is { IsValid: true } ? new CCSPlayerController(controller.Handle) : null;
+        }
+
         public HookResult TriggerMultiple_OnStartTouch(CEntityIOOutput output, string name, CEntityInstance activator, CEntityInstance caller, CVariant value, float delay)
         {
             try
             {
-                if (activator == null || caller == null)
+                if (activator is not { IsValid: true } || caller is not { IsValid: true })
                 {
                     Utils.LogDebug("Null reference detected in trigger_multiple OnStartTouch hook.");
                     return HookResult.Continue;
@@ -31,7 +38,7 @@ namespace SharpTimer
 
                 if (activator.DesignerName != "player" || useTriggers == false) return HookResult.Continue;
 
-                var player = new CCSPlayerController(new CCSPlayerPawn(activator.Handle).Controller.Value!.Handle);
+                var player = TriggerPlayer(activator);
 
                 if (player == null)
                 {
@@ -192,7 +199,7 @@ namespace SharpTimer
 
             try
             {
-                if (activator == null || caller == null)
+                if (activator is not { IsValid: true } || caller is not { IsValid: true })
                 {
                     Utils.LogDebug("Null reference detected in trigger_multiple OnEndTouch hook.");
                     return HookResult.Continue;
@@ -200,7 +207,7 @@ namespace SharpTimer
 
                 if (activator.DesignerName != "player" || useTriggers == false) return HookResult.Continue;
 
-                var player = new CCSPlayerController(new CCSPlayerPawn(activator.Handle).Controller.Value!.Handle);
+                var player = TriggerPlayer(activator);
 
                 if (player == null)
                 {
@@ -288,7 +295,7 @@ namespace SharpTimer
 
             try
             {
-                if (activator == null || caller == null)
+                if (activator is not { IsValid: true } || caller is not { IsValid: true })
                 {
                     Utils.LogDebug("Null reference detected in trigger_teleport hook.");
                     return HookResult.Continue;
@@ -300,7 +307,7 @@ namespace SharpTimer
                     return HookResult.Continue;
                 }
 
-                var player = new CCSPlayerController(new CCSPlayerPawn(activator.Handle).Controller.Value!.Handle);
+                var player = TriggerPlayer(activator);
 
                 if (player == null || player.IsBot || player.IsHLTV || !player.IsValid)
                 {
@@ -313,7 +320,10 @@ namespace SharpTimer
                     return HookResult.Continue;
                 }
 
-                BhopMapTeleport(player);
+                // Only a native map touch for this controller's current pawn can authorize movement.
+                if (caller.DesignerName == "trigger_teleport" &&
+                    player.PlayerPawn.Value?.Handle == activator.Handle)
+                    BhopMapTeleport(player);
                 return HookResult.Continue;
             }
             catch (Exception ex)
@@ -327,7 +337,7 @@ namespace SharpTimer
         {
             try
             {
-                if (activator == null || caller == null)
+                if (activator is not { IsValid: true } || caller is not { IsValid: true })
                 {
                     Utils.LogDebug("Null reference detected in trigger_teleport hook.");
                     return HookResult.Continue;
@@ -338,7 +348,7 @@ namespace SharpTimer
                     return HookResult.Continue;
                 }
 
-                var player = new CCSPlayerController(new CCSPlayerPawn(activator.Handle).Controller.Value!.Handle);
+                var player = TriggerPlayer(activator);
 
                 if (player == null || player.IsBot || player.IsHLTV || !player.IsValid)
                 {

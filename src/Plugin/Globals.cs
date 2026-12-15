@@ -52,7 +52,6 @@ namespace SharpTimer
         private Dictionary<int, PlayerReplays> playerReplays = [];
         private Dictionary<int, List<PlayerCheckpoint>> playerCheckpoints = [];
         public Dictionary<int, CCSPlayerController> connectedPlayers = [];
-        public Dictionary<int, CCSPlayerController> connectedAFKPlayers = [];
         private Dictionary<uint, CCSPlayerController> specTargets = [];
         private EntityCache entityCache = new();
         public Dictionary<int, PlayerRecord>? SortedCachedStandardRecords = [];

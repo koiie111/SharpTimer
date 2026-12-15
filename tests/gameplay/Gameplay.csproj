@@ -9,6 +9,7 @@
     <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="10.0.12" />
     <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="2.1.11" />
   <Compile Include="../../src/Bhop/Preferences.cs" Link="Preferences.cs" />
+    <Compile Include="../../src/Bhop/IdleState.cs" Link="IdleState.cs" />
     <Compile Include="../../src/Bhop/AttemptState.cs" Link="AttemptState.cs" />
     <Compile Include="../../src/Bhop/PointsCalculator.cs" Link="PointsCalculator.cs" />
     <Compile Include="../../src/Bhop/PointsStore.cs" Link="PointsStore.cs" />

@@ -13,11 +13,18 @@ public partial class SharpTimer
     volatile bool bhopGameplayReady;
     // InterpolationFrame observes native interpolation discontinuities, including those performed by other plugins.
     readonly Dictionary<int,(int Tick,int MapPermit)> bhopTeleports=new();
-    void BhopPractice(CCSPlayerController p,string reason)
+    void BhopPractice(CCSPlayerController p,string reason,int frame=-1)
     {
         if(!playerTimers.TryGetValue(p.Slot,out var t)||p.IsBot)return;
+        bool lostRanked=t.BhopRules!=null;
         t.BhopAttempt.Practice(reason);t.BhopRules=null;
         if(bhopRecordings.Remove(p.Slot,out var recording))recording.Abort();
+        if(lostRanked && reason!="restart") {
+            var last=bhopTeleports.GetValueOrDefault(p.Slot);
+            Utils.ConPrint($"BHOP run={t.BhopRunId} slot={p.Slot} practice={reason} tick={Server.TickCount} frame={last.Tick}->{frame} permit={last.MapPermit}");
+            if(reason=="external_teleport" && p.IsValid)
+                Utils.PrintToChat(p,"BHOP: перемещение вне маршрута — попытка без рекорда. !r — новый старт");
+        }
     }
     // Fixed per-pawn multipliers, independent of role/style. Engine-owned velocity,
     // stamina, weapon maxspeed and surface friction are intentionally not constants.
@@ -42,20 +49,26 @@ public partial class SharpTimer
             Utils.PrintToChat(p,"BHOP: тренировка — без рекорда; !r — новый старт");
         return false;
     }
-    bool BhopObservePlayer(CCSPlayerController p)
+    bool BhopObservePlayer(CCSPlayerController p,bool mapTouch=false)
     {
         if(!BhopCheckPawn(p))return false;
         try {
             if(!playerTimers.ContainsKey(p.Slot))return false;
             if(p.PlayerPawn.Value is not {IsValid:true} pawn){BhopPractice(p,"pawn_physics_unknown");return false;}
-            int tick=pawn.InterpolationFrame;
-            int permit=bhopTeleports.TryGetValue(p.Slot,out var previous)?previous.MapPermit:-2;
-            if(bhopTeleports.TryGetValue(p.Slot,out var old)&&old.Tick!=tick) {
-                if(((old.Tick+1)&255)!=tick || (old.MapPermit!=Server.TickCount&&old.MapPermit!=Server.TickCount-1))BhopPractice(p,"external_teleport");
-                // One trigger grants one discontinuity, even when another observer runs in the same tick.
+            int frame=pawn.InterpolationFrame;
+            int now=Server.TickCount;
+            bool known=bhopTeleports.TryGetValue(p.Slot,out var old);
+            int permit=mapTouch ? now : known ? old.MapPermit : -2;
+            if(known && old.Tick!=frame) {
+                // CS2 14201 can move the pawn BEFORE trigger_teleport.OnStartTouch.
+                // The two-bit interpolation counter wraps 3 -> 0. Consume this
+                // touch here or on the next sample, never on both.
+                bool oneStep=frame==((old.Tick+1)&3);
+                bool allowed=mapTouch || old.MapPermit==now || old.MapPermit==now-1;
+                if(!oneStep || !allowed)BhopPractice(p,"external_teleport",frame);
                 permit=-2;
             }
-            bhopTeleports[p.Slot]=(tick,permit);
+            bhopTeleports[p.Slot]=(frame,permit);
             // Collision isolation is role-independent, reapplied after spawn.
             if(pawn.Collision.CollisionGroup!=(byte)CollisionGroup.COLLISION_GROUP_DISSOLVING || pawn.Collision.CollisionAttribute.CollisionGroup!=(byte)CollisionGroup.COLLISION_GROUP_DISSOLVING)RemovePlayerCollision(p);
             return true;
@@ -66,9 +79,7 @@ public partial class SharpTimer
     }
     void BhopMapTeleport(CCSPlayerController p)
     {
-        BhopObservePlayer(p);
-        var old=bhopTeleports.GetValueOrDefault(p.Slot);
-        bhopTeleports[p.Slot]=(old.Tick,Server.TickCount);
+        BhopObservePlayer(p,mapTouch:true);
     }
     bool BhopPlayable(CCSPlayerController? p) {return p is {IsValid:true,PawnIsAlive:true} && playerTimers.ContainsKey(p.Slot) && (p.TeamCT()||p.TeamT());}
     void BhopRestart(CCSPlayerController p)

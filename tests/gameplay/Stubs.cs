@@ -35,7 +35,7 @@ namespace CounterStrikeSharp.API.Core {
     public enum MoveType_t {MOVETYPE_NONE=0,MOVETYPE_WALK=2,MOVETYPE_NOCLIP=7,MOVETYPE_LADDER=9}
     public sealed class Pawn {
         public bool IsValid=true,ThrowOnInterpolationRead;byte interpolationFrame;
-        public byte InterpolationFrame {get=>ThrowOnInterpolationRead?throw new InvalidOperationException("unknown interpolation witness"):interpolationFrame;set=>interpolationFrame=value;}
+        public byte InterpolationFrame {get=>ThrowOnInterpolationRead?throw new InvalidOperationException("unknown interpolation witness"):interpolationFrame;set=>interpolationFrame=(byte)(value&3);}
         public MoveType_t MoveType=MoveType_t.MOVETYPE_WALK,ActualMoveType=MoveType_t.MOVETYPE_WALK;
         public float GravityScale=1,ActualGravityScale=1,TimeScale=1,VelocityModifier=1,Friction=1;
         public bool GravityDisabled,GravityActuallyDisabled;public Collision Collision=new();
@@ -45,8 +45,14 @@ namespace CounterStrikeSharp.API.Core {
 }
 namespace SharpTimer {
     public sealed class PlayerCheckpoint {public ulong Owner;public int MapGeneration,Style;public long Course;}
-    public sealed class NativeTimer {public AttemptState BhopAttempt=new();public object? BhopRules;public int currentStyle;}
-    public sealed class NativeUtils {public readonly List<string> Messages=new();public void PrintToChat(CounterStrikeSharp.API.Core.CCSPlayerController p,string s)=>Messages.Add(s);public void LogError(string s)=>Messages.Add(s);}
+    public sealed class NativeTimer {public Guid BhopRunId=Guid.NewGuid();public AttemptState BhopAttempt=new();public object? BhopRules;public int currentStyle;}
+    public sealed class NativeUtils {
+        public readonly List<string> Messages=new();
+        public readonly List<string> Diagnostics=new();
+        public void PrintToChat(CounterStrikeSharp.API.Core.CCSPlayerController p,string s)=>Messages.Add(s);
+        public void ConPrint(string s)=>Diagnostics.Add(s);
+        public void LogError(string s)=>Messages.Add(s);
+    }
     public partial class CleanupAdapter {
         public RecordStore? bhopStore;public ReplayFiles? bhopReplayFiles;public DurableOutbox? bhopOutbox;public int bhopVerifying;
         public System.Collections.Concurrent.ConcurrentDictionary<Guid,int> bhopReplayReferences=new();

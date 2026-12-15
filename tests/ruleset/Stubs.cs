@@ -25,6 +25,7 @@ namespace SharpTimer
     public sealed class ReviewUtils
     {
         public readonly List<string> Messages=new();
+        public void ConPrint(string s)=>Messages.Add(s);
         public void LogError(string s)=>Messages.Add(s);
         public void LogDebug(string s)=>Messages.Add(s);
         public void PrintToChat(CounterStrikeSharp.API.Core.CCSPlayerController p,string s)=>Messages.Add(s);
@@ -58,6 +59,7 @@ namespace SharpTimer
         void SetMoveType(CCSPlayerController p,MoveType_t value){p.PlayerPawn.Value!.MoveType=value;p.PlayerPawn.Value.ActualMoveType=value;}
         public Action? DuringRestartTeleport;
         void TeleportPlayerWithViewAngles(CCSPlayerController p,FixVectorLeak.Vector_t? pos,FixVectorLeak.Vector_t ang,FixVectorLeak.Vector_t velocity){p.PlayerPawn.Value!.Teleport(pos,ang,new(velocity.X,velocity.Y,velocity.Z));p.PlayerPawn.Value.InterpolationFrame++;DuringRestartTeleport?.Invoke();}
+        public void MapTeleport(CCSPlayerController p)=>BhopMapTeleport(p);
         public void ObservePawn(CCSPlayerController p)=>BhopObservePlayer(p);
         public void Restart(CCSPlayerController p)=>BhopRestart(p);
         public void RawStart(CCSPlayerController p,PlayerTimerInfo t)=>BhopStart(p,t,0);
@@ -172,7 +174,7 @@ namespace CounterStrikeSharp.API.Core {
     }
     public sealed class Pawn {
         public bool IsValid=true,ThrowOnInterpolationRead;int interpolationFrame;
-        public int InterpolationFrame {get=>ThrowOnInterpolationRead?throw new InvalidOperationException("unknown interpolation witness"):interpolationFrame;set=>interpolationFrame=value;}
+        public int InterpolationFrame {get=>ThrowOnInterpolationRead?throw new InvalidOperationException("unknown interpolation witness"):interpolationFrame;set=>interpolationFrame=value&3;}
         public MoveType_t MoveType=MoveType_t.MOVETYPE_WALK,ActualMoveType=MoveType_t.MOVETYPE_WALK;
         public float GravityScale=1,TimeScale=1,VelocityModifier=1,Friction=1;
         float actualGravityScale=1;public bool ThrowOnPhysicsRead;

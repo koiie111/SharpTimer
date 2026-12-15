@@ -162,7 +162,6 @@ namespace SharpTimer
                 playerTimers.Remove(slot);
                 playerCheckpoints.Remove(slot);
                 playerReplays.Remove(slot);
-                connectedAFKPlayers.Remove(slot);
                 playerCache.PlayerID.Remove(slot);
 
                 List<uint>? staleKeys = null;
@@ -202,7 +201,6 @@ namespace SharpTimer
             playerTimers.Clear();
             playerCheckpoints.Clear();
             playerReplays.Clear();
-            connectedAFKPlayers.Clear();
             specTargets.Clear();
             playerCache.PlayerID.Clear();
             replayBotSlot = -1;

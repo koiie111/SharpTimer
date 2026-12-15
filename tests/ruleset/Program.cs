@@ -158,7 +158,40 @@ try
     }
     Check(await Count("SELECT COUNT(*) FROM bhop_runs WHERE run_id IN ("+string.Join(",",deniedIds.Select(id=>"'"+id+"'"))+")")==0,
         "all linked pawn start/tick/finish/restart/restore negatives create no journal rows");
-    player.SteamID=76561198010000999;timer.currentStyle=0;plugin.Restart(player);
+    timer.currentStyle=0;
+    // Distinct runner, same production start/observer/finish, SQLite and MySQL path.
+    // Ruleset may run repeatedly against the same disposable journal.
+    do { player.SteamID=76561198020000000UL+(ulong)Random.Shared.Next(10000000); }
+    while(await Count($"SELECT COUNT(*) FROM bhop_runs WHERE steam_id64='{player.SteamID}'")!=0);
+    plugin.Start(player,timer);
+    var cancelledRun=timer.BhopRunId;
+    pawn.InterpolationFrame++;
+    plugin.ObservePawn(player);
+    plugin.Finish(player,timer,1200);
+    Check(timer.BhopRules==null&&timer.BhopAttempt.Reason=="external_teleport","unmatched teleport cannot finish");
+    Guid best=Guid.Empty;
+    foreach(int ticks in new[]{12200,10900,12400}) {
+        plugin.Start(player,timer);
+        Check(timer.BhopRules!=null,"restart and fresh departure restore ranked");
+        for(int i=0;i<3;i++) {
+            Server.TickCount+=10;
+            // Native trace: the destination frame is already visible at OnStartTouch.
+            pawn.InterpolationFrame++;
+            plugin.MapTeleport(player);
+            Server.TickCount+=i%2;
+            plugin.ObservePawn(player);
+        }
+        Check(timer.BhopRules!=null,"repeated map falls keep the run admitted");
+        var id=timer.BhopRunId;
+        plugin.Finish(player,timer,ticks);
+        await Until(()=>plugin.HasCommitStatus,"map fall finish",pump:false);
+        plugin.Pump();plugin.Pump();plugin.Pump();
+        if(ticks!=12400)best=id;
+        Check(await Count($"SELECT COUNT(*) FROM bhop_runs WHERE run_id='{id}' AND valid=1 AND timer_ticks={ticks}")==1,"finish reaches journal exactly once");
+        Check(await Count($"SELECT COUNT(*) FROM bhop_bests WHERE run_id='{best}' AND steam_id64='{player.SteamID}'")==1,"first PB, improvement and slower run retain correct best");
+    }
+    Check(await Count($"SELECT COUNT(*) FROM bhop_runs WHERE run_id='{cancelledRun}'")==0,"unmatched teleport leaves no record");
+    player.SteamID=76561198010000999;
     count=await Count("SELECT COUNT(*) FROM bhop_runs WHERE course_revision_id=9001");
     StEventSenderCapability.Sender.Events=0;
 
@@ -179,7 +212,7 @@ try
     {
         plugin.Start(player,timer); Check(timer.BhopRules != null, name + " begins admitted");
         change(); plugin.Observe(); restore(); plugin.Observe();
-        Check(timer.BhopRules == null, name + " mid-run cancellation survives restore");
+        Check(timer.BhopRules == null && timer.BhopAttempt.Mode==AttemptMode.Practice, name + " mid-run cancellation survives restore in the HUD");
         plugin.Finish(player,timer,102);
     }
     // Finish independently checks native values even without an intervening tick.

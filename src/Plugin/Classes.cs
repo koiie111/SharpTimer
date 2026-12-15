@@ -142,8 +142,7 @@ namespace SharpTimer
         public global::SharpTimer.Bhop.VerifiedRules? BhopRules { get; set; }
         //timer
         public bool IsTimerRunning { get; set; }
-        public int AFKTicks { get; set; }
-        public bool AFKWarned { get; set; }
+        internal global::SharpTimer.Bhop.IdleState Idle { get; } = new();
         public bool IsOnBhopBlock { get; set; }
         public bool IsNoclip { get; set; }
         public bool IsTimerBlocked { get; set; }

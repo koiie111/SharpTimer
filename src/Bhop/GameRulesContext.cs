@@ -122,9 +122,13 @@ public partial class SharpTimer
             var rules = pair.Value.BhopRules;
             if (rules == null || (reason == null && rules.Loaded == bhopLoadedRules &&
                 rules.Admission.CourseRevisionId == bhopAdmission?.CourseRevisionId)) continue;
-            pair.Value.BhopRules = null; // latched: restoring a cvar never restores this attempt
-            if (connectedPlayers.TryGetValue(pair.Key, out var p) && p.IsValid)
+            // Latch the same loss of eligibility in the timer, recorder and HUD.
+            if (connectedPlayers.TryGetValue(pair.Key, out var p) && p.IsValid && !p.IsBot)
+            {
+                BhopPractice(p, reason ?? "course_changed");
                 Utils.PrintToChat(p, "BHOP: условия карты изменились — попытка переведена в тренировку");
+            }
+            else pair.Value.BhopRules = null;
         }
     }
 }

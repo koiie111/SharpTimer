@@ -18,11 +18,48 @@ using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Modules.Entities.Constants;
 using CounterStrikeSharp.API.Modules.Utils;
 using FixVectorLeak;
+using SharpTimer.Bhop;
+using CounterStrikeSharp.API.ValveConstants.Protobuf;
 
 namespace SharpTimer
 {
     public partial class SharpTimer
     {
+        bool HandleIdle(CCSPlayerController player, PlayerTimerInfo timer)
+        {
+            if (!afkHibernation || player.IsBot || player.IsHLTV) return false;
+            bool spectator = player.Team == CsTeam.Spectator;
+            var pawn = player.PlayerPawn.Value;
+            bool alive = player.PawnIsAlive && pawn is { IsValid: true };
+            var action = timer.Idle.Update(afkSeconds, spectator, alive,
+                !spectator && alive && !pawn!.AbsVelocity.ToVector_t().IsZero(),
+                player.Pawn.Value?.MovementServices == null ? 0 : (ulong)player.Buttons,
+                !spectator && alive ? pawn!.EyeAngles.X : 0,
+                !spectator && alive ? pawn!.EyeAngles.Y : 0);
+            if (action == IdleAction.Warn && afkWarning)
+                Utils.PrintToChat(player, $"{Localizer["afk_message"]}");
+            if (action == IdleAction.Spectate)
+            {
+                BhopPractice(player, "afk");
+                InvalidateTimer(player);
+                player.ChangeTeam(CsTeam.Spectator);
+                Utils.PrintToChat(player, "BHOP: вы в наблюдателях за бездействие. !spec — вернуться в игру. При дальнейшем бездействии сервер отключит вас.");
+                return true;
+            }
+            if (action != IdleAction.Kick) return false;
+            // Disconnect removes the controller from the collection being enumerated.
+            int slot = player.Slot;
+            ulong steam = player.SteamID;
+            Server.NextFrame(() =>
+            {
+                if (connectedPlayers.TryGetValue(slot, out var current) && current.IsValid &&
+                    !current.IsBot && !current.IsHLTV && current.SteamID == steam && current.Team == CsTeam.Spectator &&
+                    playerTimers.TryGetValue(slot, out var active) && ReferenceEquals(active, timer))
+                    current.Disconnect(NetworkDisconnectionReason.NETWORK_DISCONNECT_KICKED_IDLE);
+            });
+            return true;
+        }
+
         public void PlayerOnTick()
         {
             try
@@ -41,6 +78,7 @@ namespace SharpTimer
                     string playerName = player.PlayerName;
                     string steamID = player.SteamID.ToString();
 
+                    if (playerTimers.TryGetValue(slot, out var session) && HandleIdle(player, session)) continue;
                     if ((CsTeam)player.TeamNum == CsTeam.Spectator || !player.PawnIsAlive)
                     {
                         if (currentTick % (64 / hudTickrate) != 0)
@@ -76,33 +114,6 @@ namespace SharpTimer
                         PlayerButtons? playerButtons = player.Buttons;
                         Vector_t playerSpeed = playerPawn.AbsVelocity.ToVector_t();
                         bool isTimerBlocked = playerTimer.IsTimerBlocked;
-
-                        /* afk */
-                        if (connectedAFKPlayers.ContainsKey(player.Slot))
-                        {
-                            if (!playerSpeed.IsZero())
-                            {
-                                connectedAFKPlayers.Remove(player.Slot);
-                                playerTimer.AFKWarned = false;
-                                playerTimer.AFKTicks = 0;
-                            }
-                            else continue;
-                        }
-
-                        if (playerTimer.AFKTicks >= afkSeconds*48 && !playerTimer.AFKWarned && afkWarning)
-                        {
-                            Utils.PrintToChat(player, $"{Localizer["afk_message"]}");
-                            playerTimer.AFKWarned = true;
-                        }
-                            
-                        if (playerTimer.AFKTicks >= afkSeconds*64)
-                            connectedAFKPlayers[player.Slot] = connectedPlayers[player.Slot];
-
-                        if (playerSpeed.IsZero())
-                            playerTimer.AFKTicks++;
-                        else
-                            playerTimer.AFKTicks = 0;
-                        /* afk */
 
                         /* timer counting */
                         bool isTimerRunning = playerTimer.IsTimerRunning;
